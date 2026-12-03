@@ -51,6 +51,8 @@ When the API changes, regenerate the file from the spec exported by `./mvnw veri
 npm run generate-api-types
 ```
 
+The CI job « Types de l'API à jour » downloads the `openapi` artifact of the latest green `main` run of colocapi-v2, regenerates the file and fails if it differs. It is not required to merge: it flags an API change to bring over, without blocking unrelated pull requests.
+
 The generator runs through `npx` with a pinned version instead of being a dev dependency: `openapi-typescript` 7 declares a TypeScript 5 peer dependency, while the app uses TypeScript 6.
 
 ## Docker
