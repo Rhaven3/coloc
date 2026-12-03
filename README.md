@@ -19,6 +19,18 @@ npm run build
 
 The application calls its API through the same-origin `/api` path. In development, Vite proxies these requests to `http://localhost:3000`.
 
+## API types
+
+`src/api/schema.d.ts` is generated from the OpenAPI spec of [colocapi-v2](../colocapi-v2) and committed, so the app builds without the API repository. Import the short names from `#/api/types.ts` (`Task`, `ProductCategory`, `Problem`…) rather than declaring API shapes by hand.
+
+When the API changes, regenerate the file from the spec exported by `./mvnw verify` in `../colocapi-v2` (`target/openapi.json`):
+
+```bash
+npm run generate-api-types
+```
+
+The generator runs through `npx` with a pinned version instead of being a dev dependency: `openapi-typescript` 7 declares a TypeScript 5 peer dependency, while the app uses TypeScript 6.
+
 ## Docker
 
 Build and start the app with its API on a private Docker network:
