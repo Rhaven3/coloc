@@ -19,6 +19,10 @@ npm run build
 
 The application calls its API through the same-origin `/api` path. In development, Vite proxies these requests to `http://localhost:3000`.
 
+## CI
+
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push, on all branches: `npm run typecheck`, `npm run lint` and `npm run build` (Node 22, like the Docker image), then checks that the Docker image builds. Run the same checks locally before pushing.
+
 ## API types
 
 `src/api/schema.d.ts` is generated from the OpenAPI spec of [colocapi-v2](../colocapi-v2) and committed, so the app builds without the API repository. Import the short names from `#/api/types.ts` (`Task`, `ProductCategory`, `Problem`…) rather than declaring API shapes by hand.
