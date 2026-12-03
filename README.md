@@ -21,7 +21,9 @@ The application calls its API through the same-origin `/api` path. In developmen
 
 ## CI
 
-GitHub Actions (`.github/workflows/ci.yml`) runs on every push, on all branches: `npm run typecheck`, `npm run lint` and `npm run build` (Node 22, like the Docker image), then checks that the Docker image builds. Run the same checks locally before pushing.
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push, on all branches: `npm run typecheck`, `npm run lint`, `npm run check` (Prettier) and `npm run build` (Node 22, like the Docker image), then checks that the Docker image builds. Run the same checks locally before pushing; `npm run format` fixes the formatting.
+
+Formatting-only commits are listed in `.git-blame-ignore-revs`: GitHub skips them in blame views, and `git config blame.ignoreRevsFile .git-blame-ignore-revs` does the same locally.
 
 ## API types
 
