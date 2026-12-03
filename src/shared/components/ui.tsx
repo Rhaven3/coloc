@@ -9,7 +9,7 @@ export type Skin = {
 };
 
 // Classes écrites en toutes lettres pour rester détectables par Tailwind.
-export const skins: Record<string, Skin> = {
+export const skins = {
     default: {
         bg: "bg-sub",
         text: "text-sub",
@@ -52,11 +52,16 @@ export const skins: Record<string, Skin> = {
         hover: "hover:border-sola/40 hover:bg-sola/5",
         badge: "bg-sola/10 text-sola",
     },
-};
+} satisfies Record<string, Skin>;
 
-export const skin = (r:Roommate|undefined|null) => {
+// La couleur d'un colocataire vient de l'API : elle peut ne correspondre à aucune skin (colocataire ajouté avec une
+// nouvelle couleur). Le type Partial le rappelle à la lecture.
+const skinsByColor: Partial<Record<string, Skin>> = skins;
+
+/** Skin du colocataire, ou la skin par défaut s'il n'y en a pas (ou si sa couleur n'a pas de skin). */
+export const skin = (r: Roommate | undefined | null): Skin => {
     if (r === undefined || r === null) {
-        return skins["default"]
+        return skins.default
     }
-    return skins[r.color]
+    return skinsByColor[r.color] ?? skins.default
 };
