@@ -40,6 +40,9 @@ jobs:
       - name: Formatage (Prettier)
         run: npm run check
 
+      - name: Tests
+        run: npm test
+
       - name: Build
         run: npm run build
 

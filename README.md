@@ -21,7 +21,7 @@ The application calls its API through the same-origin `/api` path. In developmen
 
 ## CI
 
-GitHub Actions (`.github/workflows/ci.yml`) runs on every push, on all branches: `npm run typecheck`, `npm run lint`, `npm run check` (Prettier) and `npm run build` (Node 22, like the Docker image), then checks that the Docker image builds. On `main`, the image is built for `linux/amd64` and `linux/arm64` and published to GitHub Container Registry:
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push, on all branches: `npm run typecheck`, `npm run lint`, `npm run check` (Prettier), `npm test` and `npm run build` (Node 22, like the Docker image), then checks that the Docker image builds. On `main`, the image is built for `linux/amd64` and `linux/arm64` and published to GitHub Container Registry:
 
 | Image                                | Content                       |
 | ------------------------------------ | ----------------------------- |
@@ -31,6 +31,15 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every push, on all branches:
 Run the same checks locally before pushing; `npm run format` fixes the formatting. Dependabot (`.github/dependabot.yml`) opens weekly update PRs for npm, the Docker base image (Node major versions excluded) and GitHub Actions.
 
 Formatting-only commits are listed in `.git-blame-ignore-revs`: GitHub skips them in blame views, and `git config blame.ignoreRevsFile .git-blame-ignore-revs` does the same locally.
+
+## Tests
+
+Unit and component tests use [Vitest](https://vitest.dev/) with [Testing Library](https://testing-library.com/) in jsdom (`vitest.config.ts`, separate from the Vite config). Test files sit next to the code they test (`*.test.ts`, `*.test.tsx`).
+
+```bash
+npm test            # run once
+npx vitest          # watch mode
+```
 
 ## API types
 
