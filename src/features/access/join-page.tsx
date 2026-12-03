@@ -14,7 +14,7 @@ const messages: Record<Exclude<Status, "idle" | "pending">, string> = {
 };
 
 /**
- * Page du lien d'invitation `/rejoindre#<code>`. Le code est placé après `#` : il n'est jamais envoyé au serveur
+ * Page du lien d'invitation `/join#<code>`. Le code est placé après `#` : il n'est jamais envoyé au serveur
  * dans l'URL (ni journalisé, ni transmis dans l'en-tête Referer). Il est retiré de la barre d'adresse dès la lecture.
  */
 export default function JoinPage() {

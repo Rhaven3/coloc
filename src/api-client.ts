@@ -1,6 +1,6 @@
 ﻿import * as axios from "axios"
 
-export const JOIN_PATH = "/rejoindre"
+export const JOIN_PATH = "/join"
 
 export const apiClient = axios.create({
     baseURL: "/api",
