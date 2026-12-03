@@ -21,7 +21,14 @@ The application calls its API through the same-origin `/api` path. In developmen
 
 ## CI
 
-GitHub Actions (`.github/workflows/ci.yml`) runs on every push, on all branches: `npm run typecheck`, `npm run lint`, `npm run check` (Prettier) and `npm run build` (Node 22, like the Docker image), then checks that the Docker image builds. Run the same checks locally before pushing; `npm run format` fixes the formatting.
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push, on all branches: `npm run typecheck`, `npm run lint`, `npm run check` (Prettier) and `npm run build` (Node 22, like the Docker image), then checks that the Docker image builds. On `main`, the image is built for `linux/amd64` and `linux/arm64` and published to GitHub Container Registry:
+
+| Image                                | Content                       |
+| ------------------------------------ | ----------------------------- |
+| `ghcr.io/rhaven3/coloc:latest`       | latest commit of `main`       |
+| `ghcr.io/rhaven3/coloc:sha-<commit>` | a given commit (to roll back) |
+
+Run the same checks locally before pushing; `npm run format` fixes the formatting. Dependabot (`.github/dependabot.yml`) opens weekly update PRs for npm, the Docker base image (Node major versions excluded) and GitHub Actions.
 
 Formatting-only commits are listed in `.git-blame-ignore-revs`: GitHub skips them in blame views, and `git config blame.ignoreRevsFile .git-blame-ignore-revs` does the same locally.
 
