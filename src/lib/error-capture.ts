@@ -39,6 +39,8 @@ function describeStatus(error: Error): string {
 
 function safeStringify(value: unknown): string {
   try {
+    // JSON.stringify renvoie undefined (malgré son type `string`) pour une fonction, un symbole ou undefined.
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
     return JSON.stringify(value) ?? String(value);
   } catch {
     return String(value);
@@ -63,10 +65,8 @@ console.error = (...args: unknown[]) => {
 };
 
 if (typeof globalThis.addEventListener === "function") {
-  globalThis.addEventListener("error", (event) => record((event as ErrorEvent).error ?? event));
-  globalThis.addEventListener("unhandledrejection", (event) =>
-    record((event as PromiseRejectionEvent).reason),
-  );
+  globalThis.addEventListener("error", (event) => record(event.error ?? event));
+  globalThis.addEventListener("unhandledrejection", (event) => record(event.reason));
 }
 
 export function consumeLastCapturedError(): unknown {
