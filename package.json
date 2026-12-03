@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "vite dev",
     "generate-routes": "tsr generate",
+    "generate-api-types": "npx --yes openapi-typescript@7.13.0 ../colocapi-v2/target/openapi.json -o src/api/schema.d.ts",
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint",
