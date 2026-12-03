@@ -1,0 +1,5 @@
+# Commits de formatage pur, ignorés par git blame (GitHub le fait automatiquement ;
+# en local : git config blame.ignoreRevsFile .git-blame-ignore-revs).
+
+# reformat the codebase with Prettier
+ba74e13b0a1181b6fde1e9dc77e807a1359dec53

@@ -64,9 +64,7 @@ async function serveStaticFile(request, response, url) {
   const headers = {
     "content-length": fileInfo.size,
     "content-type": contentTypes.get(extname(filePath).toLowerCase()) ?? "application/octet-stream",
-    "cache-control": url.pathname.startsWith("/assets/")
-      ? "public, max-age=31536000, immutable"
-      : "no-cache",
+    "cache-control": url.pathname.startsWith("/assets/") ? "public, max-age=31536000, immutable" : "no-cache",
   };
   response.writeHead(200, headers);
   if (request.method === "HEAD") {
@@ -88,9 +86,7 @@ async function proxyApiRequest(incomingRequest, outgoingResponse, url) {
   const upstreamResponse = await fetch(upstreamUrl, {
     method,
     headers,
-    ...(method !== "GET" && method !== "HEAD"
-      ? { body: Readable.toWeb(incomingRequest), duplex: "half" }
-      : {}),
+    ...(method !== "GET" && method !== "HEAD" ? { body: Readable.toWeb(incomingRequest), duplex: "half" } : {}),
   });
 
   const responseHeaders = Object.fromEntries(upstreamResponse.headers);
@@ -124,9 +120,7 @@ async function handleRequest(incomingRequest, outgoingResponse) {
   const request = new Request(url, {
     method,
     headers: incomingRequest.headers,
-    ...(method !== "GET" && method !== "HEAD"
-      ? { body: Readable.toWeb(incomingRequest), duplex: "half" }
-      : {}),
+    ...(method !== "GET" && method !== "HEAD" ? { body: Readable.toWeb(incomingRequest), duplex: "half" } : {}),
   });
   const result = await startServer.fetch(request, process.env, {});
   const headers = Object.fromEntries(result.headers);

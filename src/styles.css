@@ -85,7 +85,8 @@
   --input: var(--line);
   --ring: var(--joya);
 
-  --ambient: radial-gradient(60% 55% at 12% 8%, #cfe0ff 0%, transparent 60%),
+  --ambient:
+    radial-gradient(60% 55% at 12% 8%, #cfe0ff 0%, transparent 60%),
     radial-gradient(55% 50% at 92% 4%, #d6f3ea 0%, transparent 62%);
 }
 
