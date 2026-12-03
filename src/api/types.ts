@@ -2,7 +2,7 @@
  * Noms courts des types de l'API v2. Ils renvoient à `schema.d.ts`, généré depuis la spec OpenAPI de colocapi-v2 :
  * ne pas modifier `schema.d.ts` à la main, le régénérer avec `npm run generate-api-types` (voir README).
  */
-import type {components} from "#/api/schema";
+import type { components } from "#/api/schema";
 
 type Schemas = components["schemas"];
 

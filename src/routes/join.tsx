@@ -1,9 +1,9 @@
-import {createFileRoute} from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import JoinPage from "#/features/access/join-page.tsx";
 
 export const Route = createFileRoute("/join")({
-    head: () => ({
-        meta: [{title: "Rejoindre la coloc"}],
-    }),
-    component: JoinPage,
+  head: () => ({
+    meta: [{ title: "Rejoindre la coloc" }],
+  }),
+  component: JoinPage,
 });
