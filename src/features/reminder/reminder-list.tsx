@@ -1,9 +1,10 @@
-﻿import { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { reminderService } from "#/features/reminder/reminder-service.ts";
 import { Quote } from "lucide-react";
+import type { Reminder } from "#/api/types.ts";
 
 export function ReminderList() {
-  const [reminders, setReminders] = useState<string[]>([]);
+  const [reminders, setReminders] = useState<Reminder[]>([]);
   const [rappelIndex, setRappelIndex] = useState(0);
 
   useEffect(() => {
@@ -23,12 +24,11 @@ export function ReminderList() {
     <div className="grid grid-cols-1 lg:gap-2 sm:grid-cols-2 lg:grid-cols-3">
       {reminders.map((r, i) => (
         <div
-          key={"reminder-" + i}
+          key={r.id}
           className="max-md:flex max-md:flex-row max-md:justify-items-end max-md:items-center max-md:pl-3"
         >
           <Quote className={`${i === rappelIndex ? "lg:hidden" : "hidden"} `} />
           <p
-            key={r}
             className={`${i === rappelIndex ? "" : "max-md:hidden"}  
                        lg:visible lg:rounded-lg lg:border 
                        max-md:italic max-md:font-semibold max-md:tracking-tight max-md:text-heading 
@@ -38,7 +38,7 @@ export function ReminderList() {
                            : "border-line bg-panel-soft hover:bg-white/70"
                        }`}
           >
-            {r}
+            {r.text}
           </p>
         </div>
       ))}
