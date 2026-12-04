@@ -1,4 +1,4 @@
-import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-router";
+import { createRootRoute, HeadContent, Outlet, Scripts, useLocation } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 import appCss from "../styles.css?url";
@@ -52,13 +52,16 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
+  // Sur /join, le cookie d'accès n'est pas encore posé : l'en-tête n'aurait que des 401 (GET /roommates) à afficher.
+  const showHeader = useLocation({ select: (location) => location.pathname !== "/join" });
+
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-canvas font-body text-ink">
       <div className="ambient-light pointer-events-none fixed inset-0" />
       <div className="relative mx-auto max-w-360 px-4 py-4 md:px-6 md:py-6">
-        <HeaderApp />
+        {showHeader && <HeaderApp />}
 
-        <div className="mt-4 grid grid-cols-1 gap-4 lg:grid-cols-12">
+        <div className={`grid grid-cols-1 gap-4 lg:grid-cols-12 ${showHeader ? "mt-4" : ""}`}>
           <Outlet />
         </div>
       </div>
