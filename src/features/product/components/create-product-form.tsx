@@ -13,8 +13,8 @@ export function CreateProductForm({ categories = [], roommates = [], onSubmit, o
 
   const form = useForm({
     defaultValues: {
-      category: categories[0]?.id ?? 0,
-      buyer: roommates[0]?.id ?? 0,
+      categoryId: categories[0]?.id ?? 0,
+      buyerId: roommates[0]?.id ?? 0,
       quantity: 1,
       price: 0.0,
     },
@@ -43,7 +43,7 @@ export function CreateProductForm({ categories = [], roommates = [], onSubmit, o
       className="flex flex-col gap-4"
     >
       <form.Field
-        name="category"
+        name="categoryId"
         validators={{
           onChange: ({ value }) => (!value || Number(value) <= 0 ? "Veuillez sélectionner une catégorie" : undefined),
         }}
@@ -61,7 +61,7 @@ export function CreateProductForm({ categories = [], roommates = [], onSubmit, o
               <SelectContent>
                 {categories.map((category) => (
                   <SelectItem key={category.id} value={String(category.id)}>
-                    {category.name} ({category.unite})
+                    {category.name} ({category.unit})
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -74,7 +74,7 @@ export function CreateProductForm({ categories = [], roommates = [], onSubmit, o
       </form.Field>
 
       <form.Field
-        name="buyer"
+        name="buyerId"
         validators={{
           onChange: ({ value }) => (!value || Number(value) <= 0 ? "Veuillez sélectionner un acheteur" : undefined),
         }}

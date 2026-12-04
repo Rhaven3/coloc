@@ -1,38 +1,33 @@
-﻿export type ProductCategoryDTO = {
-  id: number;
-  name: string;
-  unite: string;
-  treshold: number;
-};
+﻿import type { Consumption, CreateProduct, Product, ProductCategory } from "#/api/types.ts";
 
-export type ProductCategory = {
-  id: number;
-  name: string;
-  unite: string;
-  treshold: number;
-  quantity: number;
-  price: number;
-  buyers: number[];
-  products: Product[];
-};
+export type { Consumption, CreateProduct, Product, ProductCategory };
 
-export type Product = {
-  id: string;
-  quantity: number;
-  category: number;
-  buyer: number;
-};
-
+/** Saisie du formulaire d'achat : le prix est en euros, converti en centimes à l'envoi. */
 export type ProductFormValues = {
-  category: number;
-  buyer: number;
+  categoryId: number;
+  buyerId: number;
   quantity: number;
   price: number;
 };
 
-export type ProductQuantityPatchFormValue = {
-  productCategoryId: number;
-  value: {
-    soustraction: number;
-  };
+export type ConsumptionFormValue = {
+  categoryId: number;
+  quantity: number;
 };
+
+/** Résultat d'une consommation : `insufficient-stock` si le stock ne suffit plus (modifié entre-temps). */
+export type ConsumptionResult = "ok" | "insufficient-stock";
+
+/**
+ * Acheteurs des lots en stock d'une catégorie, sans doublon, du lot le plus ancien au plus récent. Les lots dont
+ * l'acheteur a quitté la coloc (`buyerId` à `null`) sont ignorés.
+ */
+export function buyersOf(categoryId: number, products: Product[]): number[] {
+  const buyers = new Set<number>();
+  for (const product of products) {
+    if (product.categoryId === categoryId && product.buyerId !== null) {
+      buyers.add(product.buyerId);
+    }
+  }
+  return [...buyers];
+}

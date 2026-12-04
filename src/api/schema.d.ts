@@ -515,6 +515,12 @@ export interface components {
             stock: number;
             /** @description `true` si `stock` < `threshold` */
             lowStock: boolean;
+            /**
+             * Format: int64
+             * @description Somme des prix d'achat des lots en stock, en centimes ; un lot entamé compte pour son prix complet
+             * @example 750
+             */
+            stockValueCents: number;
         };
         CreateConsumption: {
             /**
