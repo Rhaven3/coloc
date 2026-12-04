@@ -1,71 +1,50 @@
-﻿import type { Dispatch, SetStateAction } from "react";
+﻿import { isAxiosError } from "axios";
 import { apiClient } from "#/api-client.ts";
+import type { Problem } from "#/api/types.ts";
 import type {
+  Consumption,
+  ConsumptionFormValue,
+  ConsumptionResult,
+  CreateProduct,
   Product,
   ProductCategory,
-  ProductCategoryDTO,
   ProductFormValues,
-  ProductQuantityPatchFormValue,
 } from "#/features/product/types/product.ts";
-import type { Receipt } from "#/features/receipt/types/Receipt.ts";
 
 export const productService = {
-  getProducts: async (setProducts?: Dispatch<SetStateAction<Product[]>>) => {
+  /** Lots en stock, du plus ancien au plus récent. */
+  getProducts: async (): Promise<Product[]> => {
     const response = await apiClient.get<Product[]>(`/products`);
-    if (setProducts) {
-      setProducts(response.data);
-    }
     return response.data;
   },
 
-  getProductCategoriesDTO: async () => {
-    const response = await apiClient.get<ProductCategoryDTO[]>(`/product-categories`);
+  /** Catégories avec leur stock, `lowStock` et la valeur du stock calculés par l'API. */
+  getProductCategories: async (): Promise<ProductCategory[]> => {
+    const response = await apiClient.get<ProductCategory[]>(`/product-categories`);
     return response.data;
   },
 
-  createProduct: async (values: ProductFormValues, setProducts: Dispatch<SetStateAction<Product[]>>) => {
-    const response = await apiClient.post<Product>(`/products`, values);
-    const updatedProducts = await apiClient.get<Product[]>(`/products`);
-    setProducts(updatedProducts.data);
+  createProduct: async (values: ProductFormValues): Promise<Product> => {
+    const body: CreateProduct = {
+      categoryId: values.categoryId,
+      buyerId: values.buyerId,
+      quantity: values.quantity,
+      priceCents: Math.round(values.price * 100),
+    };
+    const response = await apiClient.post<Product>(`/products`, body);
     return response.data;
   },
 
-  getProductCategories: async (
-    setProductCategories: Dispatch<SetStateAction<ProductCategory[]>>,
-    products: Product[],
-  ) => {
-    const response = await apiClient.get<ProductCategoryDTO[]>(`/product-categories`);
-    const receiptResponse = await apiClient.get<Receipt[]>(`/receipts`);
-    const receipts = receiptResponse.data;
-    const categories = response.data as ProductCategory[];
-    for (const category of categories) {
-      // initialise new properties
-      category.quantity = 0;
-      category.price = 0;
-      const tmpBuyers = new Set<number>();
-      category.buyers = [];
-      category.products = [];
-
-      // append all product to category
-      const subproducts = products.filter((product) => product.category === category.id);
-      for (const subproduct of subproducts) {
-        category.price += receipts.find((receipt) => receipt.productId === subproduct.id)?.price ?? 0;
-        tmpBuyers.add(subproduct.buyer);
-        category.quantity += subproduct.quantity;
-        category.products.push(subproduct);
+  /** Retire `quantity` unités du stock de la catégorie (les lots les plus anciens d'abord). */
+  consume: async ({ categoryId, quantity }: ConsumptionFormValue): Promise<ConsumptionResult> => {
+    try {
+      await apiClient.post<Consumption>(`/product-categories/${categoryId}/consumptions`, { quantity });
+      return "ok";
+    } catch (error) {
+      if (isAxiosError<Problem>(error) && error.response?.data.type === "urn:coloc:problem:insufficient-stock") {
+        return "insufficient-stock";
       }
-      category.buyers = [...tmpBuyers];
+      throw error;
     }
-    setProductCategories(categories);
-  },
-
-  patchProductQuantity: async (
-    patchValue: ProductQuantityPatchFormValue,
-    setProducts: (value: ((prevState: Product[]) => Product[]) | Product[]) => void,
-  ) => {
-    const response = await apiClient.patch<Product>(`/products/${patchValue.productCategoryId}`, patchValue.value);
-    const updatedProducts = await apiClient.get<Product[]>(`/products`);
-    setProducts(updatedProducts.data);
-    return response.data;
   },
 };

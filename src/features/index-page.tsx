@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { roommateService } from "#/features/roommate/roommate-service.ts";
 import { TaskList } from "#/features/task/task-list.tsx";
 import type { Roommate } from "#/features/roommate/types/roommate.ts";
@@ -21,16 +21,22 @@ export default function Index() {
   const [receipts, setReceipts] = useState<Receipt[]>([]);
   const date = new Date();
 
-  useEffect(() => {
-    roommateService.getRoommates(setRoommates);
-    productService.getProducts(setProducts);
-    receiptService.getMonthlyReceipts(setReceipts);
-    // receiptService.getReceipts(setReceipts)
+  /** Recharge les lots et les catégories (stock, valeur) après un achat ou une consommation. */
+  const loadProducts = useCallback(async () => {
+    const [newProducts, newCategories] = await Promise.all([
+      productService.getProducts(),
+      productService.getProductCategories(),
+    ]);
+    setProducts(newProducts);
+    setCategories(newCategories);
   }, []);
 
   useEffect(() => {
-    productService.getProductCategories(setCategories, products);
-  }, [products]);
+    roommateService.getRoommates(setRoommates);
+    loadProducts();
+    receiptService.getMonthlyReceipts(setReceipts);
+    // receiptService.getReceipts(setReceipts)
+  }, [loadProducts]);
 
   // BUDGET
   const depenses = useMemo(() => {
@@ -88,7 +94,8 @@ export default function Index() {
                 categories={categories}
                 roommates={roommates}
                 onProductCreated={async (values) => {
-                  await productService.createProduct(values, setProducts);
+                  await productService.createProduct(values);
+                  await loadProducts();
                 }}
               />
               Inventaire · {categories.length}
@@ -98,8 +105,11 @@ export default function Index() {
           <ProductCategoryList
             roommates={roommates}
             categories={categories}
-            onProductPatched={async (patchValue) => {
-              await productService.patchProductQuantity(patchValue, setProducts);
+            products={products}
+            onConsume={async (value) => {
+              const result = await productService.consume(value);
+              await loadProducts();
+              return result;
             }}
             buyerRoommate={buyerRoommate}
           />

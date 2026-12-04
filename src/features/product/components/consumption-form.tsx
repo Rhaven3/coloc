@@ -1,31 +1,24 @@
-﻿import type { PatchProductCategoryFormProps } from "#/features/product/types/product-props.ts";
+﻿import type { ConsumptionFormProps } from "#/features/product/types/product-props.ts";
 import { useForm } from "@tanstack/react-form";
 import { Label } from "#/shared/components/ui/label.tsx";
 import { Input } from "#/shared/components/ui/input.tsx";
 import { Button } from "#/shared/components/ui/button.tsx";
 import { DialogFooter } from "#/shared/components/ui/dialog.tsx";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
-export function PatchProductCategoryForm({ productCategory, onSubmit, onCancel }: PatchProductCategoryFormProps) {
+/** Saisie de la quantité utilisée : elle est retirée du stock de la catégorie. */
+export function ConsumptionForm({ productCategory, onSubmit, onCancel }: ConsumptionFormProps) {
   const inputRef = useRef<HTMLInputElement>(null);
-
-  const handleFocus = () => {
-    if (inputRef.current) {
-      inputRef.current.select();
-    }
-  };
+  const [insufficientStock, setInsufficientStock] = useState(false);
+  const { stock, unit } = productCategory;
 
   const form = useForm({
     defaultValues: {
-      quantity: productCategory.quantity,
+      quantity: Math.min(1, stock),
     },
     onSubmit: async ({ value }) => {
-      await onSubmit({
-        productCategoryId: productCategory.id,
-        value: {
-          soustraction: productCategory.quantity - value.quantity,
-        },
-      });
+      const result = await onSubmit({ categoryId: productCategory.id, quantity: value.quantity });
+      setInsufficientStock(result === "insufficient-stock");
     },
   });
 
@@ -42,27 +35,29 @@ export function PatchProductCategoryForm({ productCategory, onSubmit, onCancel }
         name="quantity"
         validators={{
           onChange: ({ value }) => {
-            if (value > productCategory.quantity) {
-              return "La quantité doit être inférieure ou égale à la quantité actuelle";
-            } else if (value < 0) {
-              return "La quantité doit être positive ou égal à zéro";
+            if (value > stock) {
+              return `Il n'en reste que ${stock} ${unit}`;
+            } else if (value <= 0) {
+              return "La quantité doit être supérieure à 0";
             }
           },
         }}
       >
         {(field) => (
           <div className="flex flex-col gap-1.5">
-            <Label htmlFor={field.name}>Quantité</Label>
+            <Label htmlFor={field.name}>
+              Quantité utilisée ({unit}, {stock} en stock)
+            </Label>
             <Input
               id={field.name}
               name={field.name}
               type="number"
-              min={0}
-              max={productCategory.quantity}
+              min={1}
+              max={stock}
               value={field.state.value}
               onBlur={field.handleBlur}
               ref={inputRef}
-              onFocus={handleFocus}
+              onFocus={() => inputRef.current?.select()}
               className="[appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
               onChange={(e) => field.handleChange(Number(e.target.value))}
             />
@@ -72,6 +67,11 @@ export function PatchProductCategoryForm({ productCategory, onSubmit, onCancel }
           </div>
         )}
       </form.Field>
+      {insufficientStock ? (
+        <p role="alert" className="text-xs text-destructive">
+          Le stock a changé entre-temps et ne suffit plus : vérifie la quantité restante.
+        </p>
+      ) : null}
       <DialogFooter className="mt-4">
         {onCancel && (
           <Button type="button" variant="outline" onClick={onCancel}>
@@ -80,8 +80,8 @@ export function PatchProductCategoryForm({ productCategory, onSubmit, onCancel }
         )}
         <form.Subscribe selector={(state) => [state.canSubmit, state.isSubmitting]}>
           {([canSubmit, isSubmitting]) => (
-            <Button type="submit" disabled={!canSubmit || isSubmitting}>
-              {isSubmitting ? "Soustraction en cours..." : "Modifier le produit"}
+            <Button type="submit" disabled={!canSubmit || isSubmitting || stock === 0}>
+              {isSubmitting ? "Mise à jour..." : "Retirer du stock"}
             </Button>
           )}
         </form.Subscribe>

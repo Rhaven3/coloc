@@ -1,10 +1,12 @@
-﻿import type { ProductCategoryListProps } from "#/features/product/types/product-props.ts";
+import type { ProductCategoryListProps } from "#/features/product/types/product-props.ts";
 import { ProductCategoryDialog } from "#/features/product/components/product-category-dialog.tsx";
+import { buyersOf } from "#/features/product/types/product.ts";
 
 export function ProductCategoryList({
   roommates,
   categories,
-  onProductPatched,
+  products,
+  onConsume,
   buyerRoommate,
 }: ProductCategoryListProps) {
   const productCards = categories.map((p) => {
@@ -12,8 +14,9 @@ export function ProductCategoryList({
       <ProductCategoryDialog
         key={"p-category-" + p.id}
         productCategory={p}
+        buyers={buyersOf(p.id, products)}
         roommates={roommates}
-        onProductPatched={onProductPatched}
+        onConsume={onConsume}
         buyerRoommate={buyerRoommate}
       />
     );
