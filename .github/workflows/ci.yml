@@ -92,3 +92,41 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  # Vérifie que src/api/schema.d.ts correspond à la spec OpenAPI du dernier main vert de colocapi-v2 (artefact
+  # « openapi » de sa CI). Ce job n'est pas exigé pour merger : il signale qu'une évolution de l'API est à reporter
+  # (npm run generate-api-types), sans bloquer les PR qui n'y sont pour rien.
+  api-types:
+    name: Types de l'API à jour
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      API_REPO: Rhaven3/colocapi-v2
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Spec OpenAPI de colocapi-v2 (dernier main vert)
+        id: spec
+        run: |
+          run_id=$(gh run list -R "$API_REPO" --branch main --workflow CI --status success --limit 1 --json databaseId -q '.[0].databaseId')
+          if [ -n "$run_id" ] && gh run download "$run_id" -R "$API_REPO" -n openapi -D ../colocapi-v2/target; then
+            echo "Spec du run $run_id de $API_REPO"
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Spec OpenAPI de $API_REPO introuvable (artefact expiré ?) : vérification des types sautée"
+          fi
+
+      - uses: actions/setup-node@v7
+        if: steps.spec.outputs.found == 'true'
+        with:
+          node-version: 22
+
+      - name: Comparaison avec src/api/schema.d.ts
+        if: steps.spec.outputs.found == 'true'
+        run: |
+          npm run generate-api-types
+          if ! git diff --exit-code -- src/api/schema.d.ts; then
+            echo "::error file=src/api/schema.d.ts::Types de l'API en retard sur colocapi-v2 : lancer npm run generate-api-types et commiter"
+            exit 1
+          fi
