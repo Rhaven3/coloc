@@ -40,8 +40,9 @@ jobs:
       - name: Formatage (Prettier)
         run: npm run check
 
-      - name: Tests
-        run: npm test
+      # Lance les tests et affiche la couverture dans les logs (sans seuil minimal pour l'instant)
+      - name: Tests et couverture
+        run: npm run coverage
 
       - name: Build
         run: npm run build

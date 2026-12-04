@@ -21,7 +21,7 @@ The application calls its API through the same-origin `/api` path. In developmen
 
 ## CI
 
-GitHub Actions (`.github/workflows/ci.yml`) runs on every push, on all branches: `npm run typecheck`, `npm run lint`, `npm run check` (Prettier), `npm test` and `npm run build` (Node 22, like the Docker image), then checks that the Docker image builds. On `main`, the image is built for `linux/amd64` and `linux/arm64` and published to GitHub Container Registry:
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push, on all branches: `npm run typecheck`, `npm run lint`, `npm run check` (Prettier), `npm run coverage` (tests with coverage) and `npm run build` (Node 22, like the Docker image), then checks that the Docker image builds. On `main`, the image is built for `linux/amd64` and `linux/arm64` and published to GitHub Container Registry:
 
 | Image                                | Content                       |
 | ------------------------------------ | ----------------------------- |
@@ -39,6 +39,7 @@ Unit and component tests use [Vitest](https://vitest.dev/) with [Testing Library
 ```bash
 npm test            # run once
 npx vitest          # watch mode
+npm run coverage    # run once with coverage: summary in the terminal, report in coverage/index.html
 ```
 
 ## API types
