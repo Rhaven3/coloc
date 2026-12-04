@@ -1,17 +1,19 @@
 ﻿import type { Dispatch, SetStateAction } from "react";
 import { apiClient } from "#/api-client.ts";
-import { recurrenceOrder } from "#/features/task/types/task.ts";
+import type { UpdateTask } from "#/api/types.ts";
+import { sortTasks } from "#/features/task/types/task.ts";
 import type { Task } from "#/features/task/types/task.ts";
 
 export const taskService = {
   getTasks: async (setTasks: Dispatch<SetStateAction<Task[]>>) => {
     const response = await apiClient.get<Task[]>(`/tasks`);
-    const orderedTasks = response.data.sort((a, b) => recurrenceOrder[a.recurrence] - recurrenceOrder[b.recurrence]);
-    setTasks(orderedTasks);
+    setTasks(sortTasks(response.data));
   },
-  toggleTask: async (id: number, setTasks: Dispatch<SetStateAction<Task[]>>) => {
-    const response = await apiClient.patch<Task[]>(`/tasks/${id}/toggle`);
-    const orderedTasks = response.data.sort((a, b) => recurrenceOrder[a.recurrence] - recurrenceOrder[b.recurrence]);
-    setTasks(orderedTasks);
+  /** Coche ou décoche la tâche ; l'API ne renvoie que la tâche modifiée, qui remplace l'ancienne dans la liste. */
+  toggleTask: async (task: Task, setTasks: Dispatch<SetStateAction<Task[]>>) => {
+    const body: UpdateTask = { done: !task.done };
+    const response = await apiClient.patch<Task>(`/tasks/${task.id}`, body);
+    const updated = response.data;
+    setTasks((tasks) => tasks.map((t) => (t.id === updated.id ? updated : t)));
   },
 };
