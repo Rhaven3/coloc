@@ -11,8 +11,8 @@ import { Panel } from "#/shared/components/ui/Panel.tsx";
 import { days } from "#/lib/utils.ts";
 import { CreateProductButton } from "#/features/product/components/create-product-button.tsx";
 import type { Receipt } from "#/features/receipt/types/Receipt.ts";
+import { budgetOf } from "#/features/receipt/types/Receipt.ts";
 import { receiptService } from "#/features/receipt/receipt-service.ts";
-import type { BudgetData } from "#/shared/utils.ts";
 
 export default function Index() {
   const [roommates, setRoommates] = useState<Roommate[]>([]);
@@ -34,24 +34,12 @@ export default function Index() {
   useEffect(() => {
     roommateService.getRoommates(setRoommates);
     loadProducts();
-    receiptService.getMonthlyReceipts(setReceipts);
-    // receiptService.getReceipts(setReceipts)
+    receiptService.getMonthlyReceipts().then(setReceipts);
   }, [loadProducts]);
 
-  // BUDGET
-  const depenses = useMemo(() => {
-    const base: Record<number, number> = {};
-    for (const roommate of roommates) {
-      base[roommate.id] = 0;
-    }
-    for (const r of receipts) {
-      base[r.roommateId] = (base[r.roommateId] ?? 0) + r.price;
-    }
-    return base;
-  }, [receipts, roommates]);
-
-  const total = Object.values(depenses).reduce((a, b) => a + b, 0);
-  const part = roommates.length > 0 ? total / roommates.length : 0;
+  // BUDGET (en centimes)
+  const budget = useMemo(() => budgetOf(receipts, roommates), [receipts, roommates]);
+  const { depenses, part } = budget;
 
   const buyerRoommate = useMemo(() => {
     const buyers: Record<number, boolean> = {};
@@ -60,12 +48,6 @@ export default function Index() {
     }
     return buyers;
   }, [depenses, part, roommates]);
-
-  const budget: BudgetData = {
-    total,
-    part,
-    depenses,
-  };
 
   if (roommates.length === 0) {
     return <></>;

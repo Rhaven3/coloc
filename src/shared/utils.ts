@@ -8,6 +8,7 @@
   return Math.ceil(((date - yearStart) / 86400000 + 1) / 7);
 }
 
+/** Budget du mois, en centimes. */
 export type BudgetData = {
   total: number;
   part: number;
