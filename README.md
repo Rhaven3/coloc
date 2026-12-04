@@ -21,7 +21,7 @@ The application calls its API through the same-origin `/api` path. In developmen
 
 ## CI
 
-GitHub Actions (`.github/workflows/ci.yml`) runs on every push, on all branches: `npm run typecheck`, `npm run lint`, `npm run check` (Prettier) and `npm run build` (Node 22, like the Docker image), then checks that the Docker image builds. On `main`, the image is built for `linux/amd64` and `linux/arm64` and published to GitHub Container Registry:
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push, on all branches: `npm run typecheck`, `npm run lint`, `npm run check` (Prettier), `npm run coverage` (tests with coverage) and `npm run build` (Node 22, like the Docker image), then checks that the Docker image builds. On `main`, the image is built for `linux/amd64` and `linux/arm64` and published to GitHub Container Registry:
 
 | Image                                | Content                       |
 | ------------------------------------ | ----------------------------- |
@@ -32,6 +32,16 @@ Run the same checks locally before pushing; `npm run format` fixes the formattin
 
 Formatting-only commits are listed in `.git-blame-ignore-revs`: GitHub skips them in blame views, and `git config blame.ignoreRevsFile .git-blame-ignore-revs` does the same locally.
 
+## Tests
+
+Unit and component tests use [Vitest](https://vitest.dev/) with [Testing Library](https://testing-library.com/) in jsdom (`vitest.config.ts`, separate from the Vite config). Test files sit next to the code they test (`*.test.ts`, `*.test.tsx`).
+
+```bash
+npm test            # run once
+npx vitest          # watch mode
+npm run coverage    # run once with coverage: summary in the terminal, report in coverage/index.html
+```
+
 ## API types
 
 `src/api/schema.d.ts` is generated from the OpenAPI spec of [colocapi-v2](../colocapi-v2) and committed, so the app builds without the API repository. Import the short names from `#/api/types.ts` (`Task`, `ProductCategory`, `Problem`…) rather than declaring API shapes by hand.
@@ -41,6 +51,8 @@ When the API changes, regenerate the file from the spec exported by `./mvnw veri
 ```bash
 npm run generate-api-types
 ```
+
+The CI job « Types de l'API à jour » downloads the `openapi` artifact of the latest green `main` run of colocapi-v2, regenerates the file and fails if it differs. It is not required to merge: it flags an API change to bring over, without blocking unrelated pull requests.
 
 The generator runs through `npx` with a pinned version instead of being a dev dependency: `openapi-typescript` 7 declares a TypeScript 5 peer dependency, while the app uses TypeScript 6.
 
