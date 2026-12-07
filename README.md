@@ -21,16 +21,30 @@ The application calls its API through the same-origin `/api` path. In developmen
 
 ## CI
 
-GitHub Actions (`.github/workflows/ci.yml`) runs on every push, on all branches: `npm run typecheck`, `npm run lint`, `npm run check` (Prettier), `npm run coverage` (tests with coverage) and `npm run build` (Node 22, like the Docker image), then checks that the Docker image builds. On `main`, the image is built for `linux/amd64` and `linux/arm64` and published to GitHub Container Registry:
+GitHub Actions (`.github/workflows/ci.yml`) runs on every push, on all branches and tags: `npm run typecheck`, `npm run lint`, `npm run check` (Prettier), `npm run coverage` (tests with coverage) and `npm run build` (Node 22, like the Docker image), then checks that the Docker image builds. On `main` and on version tags, the image is built for `linux/amd64` and `linux/arm64` and published to GitHub Container Registry:
 
-| Image                                | Content                       |
-| ------------------------------------ | ----------------------------- |
-| `ghcr.io/rhaven3/coloc:latest`       | latest commit of `main`       |
-| `ghcr.io/rhaven3/coloc:sha-<commit>` | a given commit (to roll back) |
+| Image                                | Content                                                   |
+| ------------------------------------ | --------------------------------------------------------- |
+| `ghcr.io/rhaven3/coloc:2.1.0`        | a released version (tag `v2.1.0`): **used in production** |
+| `ghcr.io/rhaven3/coloc:2.1`, `:2`    | latest release of the 2.1 line, of the 2 line             |
+| `ghcr.io/rhaven3/coloc:latest`       | latest commit of `main` (testing)                         |
+| `ghcr.io/rhaven3/coloc:sha-<commit>` | a given commit                                            |
 
 Run the same checks locally before pushing; `npm run format` fixes the formatting. Dependabot (`.github/dependabot.yml`) opens weekly update PRs for npm, the Docker base image (Node major versions excluded) and GitHub Actions.
 
 Formatting-only commits are listed in `.git-blame-ignore-revs`: GitHub skips them in blame views, and `git config blame.ignoreRevsFile .git-blame-ignore-revs` does the same locally.
+
+## Releases
+
+Versions follow [semantic versioning](https://semver.org/) `MAJOR.MINOR.PATCH`, independently of the API's: **major** for a breaking change (for example a new major version of the API to follow), **minor** for a new feature, **patch** for a bug fix.
+
+The version comes only from the Git tag `vX.Y.Z` (no `version` field in `package.json`). To release, from an up-to-date `main` whose CI is green:
+
+```bash
+gh release create v2.1.0 --target main --generate-notes
+```
+
+The GitHub release lists the pull requests merged since the previous version, and the tag triggers the CI that publishes the `2.1.0` image. Deploy it from [coloc-deploy](https://github.com/Rhaven3/coloc-deploy), where Dependabot proposes the new version.
 
 ## Tests
 
