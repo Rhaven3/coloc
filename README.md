@@ -58,26 +58,11 @@ The generator runs through `npx` with a pinned version instead of being a dev de
 
 ## Docker
 
-Build and start the app with its API on a private Docker network:
+The `Dockerfile` builds the production image published by the CI (see [CI](#ci)). The container serves the app on port 5174 and proxies `/api` to `API_BASE_URL`, so browser requests stay same-origin and avoid CORS.
 
-```bash
-docker compose up --build -d
-```
+Production runs from the private [coloc-deploy](https://github.com/Rhaven3/coloc-deploy) repository: Docker Compose with Caddy (HTTPS), this image, [colocapi-v2](https://github.com/Rhaven3/colocapi-v2) and PostgreSQL. HTTPS is required: the API sets its access cookie with the `Secure` attribute.
 
-Compose builds both containers, creates their private network, waits for the API healthcheck, and persists API JSON data in a named volume. Only the app is published; the API remains reachable only inside the Docker network. The app proxies `/api` to the API, so browser requests stay same-origin and avoid CORS.
-
-The app is available at `http://localhost` (host port 80) by default. Choose a different host port with `APP_PORT`, for example:
-
-```powershell
-$env:APP_PORT = 8080
-docker compose up --build -d
-```
-
-To stop the services without deleting the persisted API data:
-
-```bash
-docker compose down
-```
+For local development, use `npm run dev` with the API started from `../colocapi-v2` (`./mvnw spring-boot:run`).
 
 ## Styling
 
