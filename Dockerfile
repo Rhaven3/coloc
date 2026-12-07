@@ -1,4 +1,7 @@
-FROM node:22-alpine AS build
+# Le build (npm ci + vite build) tourne sur l'architecture de la machine de build ($BUILDPLATFORM) : dist/ est le
+# même pour toutes les architectures, seule l'image d'exécution est déclinée (amd64, arm64). Évite de lancer Vite
+# sous émulation QEMU, où il plante par intermittence (« Illegal instruction »).
+FROM --platform=$BUILDPLATFORM node:22-alpine AS build
 
 WORKDIR /app
 
