@@ -1,6 +1,4 @@
 ﻿import type { Recurrence, Task } from "#/api/types.ts";
-import { days } from "#/lib/utils.ts";
-import type { Day } from "#/lib/utils.ts";
 import type { Roommate } from "#/features/roommate/types/roommate.ts";
 
 export type { Recurrence, Task };
@@ -28,14 +26,6 @@ export function sortTasks(tasks: Task[]): Task[] {
 }
 
 /**
- * Jour suggéré d'une tâche. L'API compte de 1 = lundi à 7 = dimanche, `days` suit `Date.getDay()` (0 = dimanche) :
- * d'où le modulo. `undefined` si la tâche n'a pas de jour.
- */
-export function preferredDay(task: Task): Day | undefined {
-  return task.preferredDayOfWeek === null ? undefined : days[task.preferredDayOfWeek % 7];
-}
-
-/**
  * Colocataire à qui la tâche passera, dans l'ordre de rotation de l'API (identifiants croissants, retour au premier
  * après le dernier). Si l'assigné est parti, la rotation repart du premier. `undefined` sans colocataire.
  */
@@ -57,14 +47,12 @@ export function upcomingFrom(task: Task, now: Date = new Date()): Date | undefin
   return dueFrom > now ? dueFrom : undefined;
 }
 
-const dueFromFormat = new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", month: "short" });
+const dateFormat = new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", month: "short" });
 
 /** « à partir du lun. 14 déc. » */
 export function dueFromLabel(date: Date): string {
-  return `à partir du ${dueFromFormat.format(date)}`;
+  return `à partir du ${dateFormat.format(date)}`;
 }
-
-const dueDateFormat = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" });
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -100,6 +88,6 @@ export function dueStatus(task: Task, now: Date = new Date()): DueStatus | undef
   }
   const dueOn = new Date(year, month - 1, day);
   return task.preferredDayOfWeek === null
-    ? { label: `d'ici le ${dueFromFormat.format(dueOn)}`, late: false }
-    : { label: `le ${dueDateFormat.format(dueOn)}`, late: false };
+    ? { label: `d'ici le ${dateFormat.format(dueOn)}`, late: false }
+    : { label: `le ${dateFormat.format(dueOn)}`, late: false };
 }

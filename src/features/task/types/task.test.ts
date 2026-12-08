@@ -1,12 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  dueFromLabel,
-  dueStatus,
-  nextAssignee,
-  preferredDay,
-  sortTasks,
-  upcomingFrom,
-} from "#/features/task/types/task.ts";
+import { dueFromLabel, dueStatus, nextAssignee, sortTasks, upcomingFrom } from "#/features/task/types/task.ts";
 import type { Task } from "#/features/task/types/task.ts";
 import type { Roommate } from "#/features/roommate/types/roommate.ts";
 
@@ -21,18 +14,6 @@ const task = (overrides: Partial<Task>): Task => ({
   dueFrom: null,
   dueOn: "2026-12-13",
   ...overrides,
-});
-
-describe("preferredDay", () => {
-  it("maps the API's days (1 = Monday … 7 = Sunday)", () => {
-    expect(preferredDay(task({ preferredDayOfWeek: 1 }))?.long).toBe("Lundi");
-    expect(preferredDay(task({ preferredDayOfWeek: 6 }))?.long).toBe("Samedi");
-    expect(preferredDay(task({ preferredDayOfWeek: 7 }))?.long).toBe("Dimanche");
-  });
-
-  it("returns undefined for a task without day", () => {
-    expect(preferredDay(task({ preferredDayOfWeek: null }))).toBeUndefined();
-  });
 });
 
 describe("sortTasks", () => {
@@ -112,7 +93,7 @@ describe("dueStatus", () => {
 
   it("shows the date: the day itself with a preferred day, a deadline without", () => {
     expect(dueStatus(task({ dueOn: "2026-12-16", preferredDayOfWeek: 3 }), now)).toEqual({
-      label: "le 16 déc.",
+      label: "le mer. 16 déc.",
       late: false,
     });
     expect(dueStatus(task({ dueOn: "2026-12-13", preferredDayOfWeek: null }), now)).toEqual({

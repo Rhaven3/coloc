@@ -1,7 +1,7 @@
 import { taskService } from "#/features/task/task-service.ts";
 import type { TaskCardProps } from "#/features/task/types/task-props.ts";
 import { Avatar } from "#/shared/components/ui/Avatar.tsx";
-import { dueFromLabel, dueStatus, preferredDay, recurrenceLabels, upcomingFrom } from "#/features/task/types/task.ts";
+import { dueFromLabel, dueStatus, recurrenceLabels, upcomingFrom } from "#/features/task/types/task.ts";
 import { TaskRotationButton } from "#/features/task/components/task-rotation-button.tsx";
 
 /**
@@ -9,7 +9,6 @@ import { TaskRotationButton } from "#/features/task/components/task-rotation-but
  * (deux boutons côte à côte : un bouton ne peut pas en contenir un autre).
  */
 export function TaskCard({ task, setTasks, roommate, next, skin }: TaskCardProps) {
-  const day = preferredDay(task);
   const upcoming = upcomingFrom(task);
   const due = dueStatus(task);
   return (
@@ -42,7 +41,6 @@ export function TaskCard({ task, setTasks, roommate, next, skin }: TaskCardProps
 
           <span className="block truncate text-[11px] max-md:text-center text-sub">
             <span className={"max-md:hidden"}>{task.description} ·</span> {recurrenceLabels[task.recurrence]}
-            {day && ` · ${day.short}`}
             {upcoming && ` · ${dueFromLabel(upcoming)}`}
             {due && (
               <>

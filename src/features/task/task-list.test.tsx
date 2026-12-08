@@ -55,7 +55,7 @@ describe("TaskList", () => {
     vi.resetAllMocks();
   });
 
-  it("shows each task with its recurrence, its day if any, and its assignee", async () => {
+  it("shows each task with its recurrence, the day it is due and its assignee", async () => {
     get.mockResolvedValue({ data: [aspirateur, vaisselle] });
     render(<TaskList roommates={roommates} />);
 
@@ -67,7 +67,7 @@ describe("TaskList", () => {
     expect(card("Vaisselle")).toHaveTextContent("quotidien");
     expect(card("Vaisselle")).not.toHaveTextContent(/Lun|Mar|Mer|Jeu|Ven|Sam|Dim/);
     expect(card("Vaisselle")).toHaveTextContent("Joya");
-    expect(card("Aspirateur")).toHaveTextContent("hebdo · Lun");
+    expect(card("Aspirateur")).toHaveTextContent("hebdo · le lun. 14 déc.");
     expect(card("Aspirateur")).toHaveTextContent("Nova");
   });
 
@@ -147,12 +147,18 @@ describe("TaskList", () => {
     expect(card("Vaisselle")).not.toHaveTextContent("à partir du");
   });
 
-  it("shows the day a task is due", async () => {
-    get.mockResolvedValue({ data: [aspirateur] });
+  it("shows the preferred day only inside a date, never on its own", async () => {
+    get.mockResolvedValue({
+      data: [aspirateur, { ...vaisselle, recurrence: "WEEKLY", preferredDayOfWeek: 3, done: true }],
+    });
     render(<TaskList roommates={roommates} />);
 
     expect(await screen.findByText("Aspirateur")).toBeInTheDocument();
-    expect(card("Aspirateur")).toHaveTextContent("hebdo · Lun · le 14 déc.");
+    expect(card("Aspirateur")).toHaveTextContent("hebdo · le lun. 14 déc.");
+    expect(card("Aspirateur")).not.toHaveTextContent("Lun");
+    // Faite : ni date, ni jour suggéré
+    expect(card("Vaisselle")).toHaveTextContent("hebdo");
+    expect(card("Vaisselle")).not.toHaveTextContent(/Mer|mer\.|déc\./);
   });
 
   it("highlights how late an undone task is, and says nothing once it is done", async () => {
