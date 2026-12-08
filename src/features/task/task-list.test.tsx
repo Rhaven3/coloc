@@ -1,17 +1,18 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { apiClient } from "#/api-client.ts";
 import { TaskList } from "#/features/task/task-list.tsx";
 import type { Task } from "#/features/task/types/task.ts";
 import type { Roommate } from "#/features/roommate/types/roommate.ts";
 
 vi.mock("#/api-client.ts", () => ({
-  apiClient: { get: vi.fn(), patch: vi.fn() },
+  apiClient: { get: vi.fn(), patch: vi.fn(), post: vi.fn() },
 }));
 
 const get = vi.mocked(apiClient.get);
 const patch = vi.mocked(apiClient.patch);
+const post = vi.mocked(apiClient.post);
 
 const roommates: Roommate[] = [
   { id: 1, name: "Joya", initial: "J", color: "joya" },
@@ -26,6 +27,7 @@ const vaisselle: Task = {
   preferredDayOfWeek: null,
   assigneeId: 1,
   done: false,
+  dueFrom: null,
 };
 const aspirateur: Task = {
   id: 2,
@@ -35,11 +37,19 @@ const aspirateur: Task = {
   preferredDayOfWeek: 1,
   assigneeId: 2,
   done: false,
+  dueFrom: null,
 };
 
 const card = (name: string) => screen.getByRole("button", { name: new RegExp(name) });
 
+/** Assez loin pour être toujours dans le futur, sans figer l'horloge. */
+const NEXT_RESET = "2099-12-14T06:00:00Z";
+
 describe("TaskList", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
   it("shows each task with its recurrence, its day if any, and its assignee", async () => {
     get.mockResolvedValue({ data: [aspirateur, vaisselle] });
     render(<TaskList roommates={roommates} />);
@@ -67,5 +77,68 @@ describe("TaskList", () => {
     expect(await screen.findByText("1 faites")).toBeInTheDocument();
     expect(within(card("Aspirateur")).getByText("Aspirateur")).toHaveClass("line-through");
     expect(within(card("Vaisselle")).getByText("Vaisselle")).not.toHaveClass("line-through");
+  });
+
+  it("offers to hand a task over to the next roommate only once it is done", async () => {
+    get.mockResolvedValue({ data: [vaisselle, { ...aspirateur, done: true }] });
+    render(<TaskList roommates={roommates} />);
+
+    await screen.findByText("Vaisselle");
+    // Vaisselle (Joya, non faite) passerait à Nova ; Aspirateur (Nova, faite) passe à Joya
+    expect(screen.queryByRole("button", { name: "Passer à Nova" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Passer à Joya" })).toBeInTheDocument();
+  });
+
+  it("hands a done task over after confirmation; it is due from the next reset", async () => {
+    get.mockResolvedValue({ data: [{ ...aspirateur, done: true }] });
+    post.mockResolvedValue({ data: { ...aspirateur, assigneeId: 1, done: false, dueFrom: NEXT_RESET } });
+    render(<TaskList roommates={roommates} />);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Passer à Joya" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toHaveTextContent("Passer « Aspirateur » à Joya ?");
+    await userEvent.click(within(dialog).getByRole("button", { name: "Confirmer" }));
+
+    expect(post).toHaveBeenCalledWith("/tasks/2/rotation");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(card("Aspirateur")).toHaveTextContent("Joya");
+    expect(card("Aspirateur")).toHaveTextContent("à partir du");
+    expect(within(card("Aspirateur")).getByText("Aspirateur")).not.toHaveClass("line-through");
+  });
+
+  it("does nothing when the confirmation is cancelled", async () => {
+    get.mockResolvedValue({ data: [{ ...aspirateur, done: true }] });
+    render(<TaskList roommates={roommates} />);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Passer à Joya" }));
+    await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Annuler" }));
+
+    expect(post).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(card("Aspirateur")).toHaveTextContent("Nova");
+  });
+
+  it("reloads the tasks when the task was unchecked in the meantime (422)", async () => {
+    get.mockResolvedValueOnce({ data: [{ ...aspirateur, done: true }] }).mockResolvedValueOnce({ data: [aspirateur] });
+    post.mockRejectedValue({
+      isAxiosError: true,
+      response: { status: 422, data: { type: "urn:coloc:problem:task-not-done" } },
+    });
+    render(<TaskList roommates={roommates} />);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Passer à Joya" }));
+    await userEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Confirmer" }));
+
+    await waitFor(() => expect(get).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.queryByRole("button", { name: "Passer à Joya" })).not.toBeInTheDocument());
+  });
+
+  it("shows a task handed over early as upcoming", async () => {
+    get.mockResolvedValue({ data: [{ ...aspirateur, dueFrom: NEXT_RESET }, vaisselle] });
+    render(<TaskList roommates={roommates} />);
+
+    expect(await screen.findByText("Vaisselle")).toBeInTheDocument();
+    expect(card("Aspirateur")).toHaveTextContent("à partir du");
+    expect(card("Vaisselle")).not.toHaveTextContent("à partir du");
   });
 });
