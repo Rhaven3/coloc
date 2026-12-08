@@ -1,4 +1,5 @@
 import { skin } from "#/shared/components/ui.tsx";
+import { nextAssignee } from "#/features/task/types/task.ts";
 import type { Task } from "#/features/task/types/task.ts";
 import { useEffect, useState } from "react";
 import type { TaskListProps } from "#/features/task/types/task-props.ts";
@@ -20,7 +21,14 @@ export function TaskList({ roommates }: TaskListProps) {
         {tasks.map((t) => {
           const roommate = roommateService.findRoommateById(t.assigneeId, roommates);
           return (
-            <TaskCard key={"task-" + t.id} task={t} roommate={roommate} setTasks={setTasks} skin={skin(roommate)} />
+            <TaskCard
+              key={"task-" + t.id}
+              task={t}
+              roommate={roommate}
+              next={nextAssignee(t, roommates)}
+              setTasks={setTasks}
+              skin={skin(roommate)}
+            />
           );
         })}
       </div>

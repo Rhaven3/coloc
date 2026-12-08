@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { preferredDay, sortTasks } from "#/features/task/types/task.ts";
+import { dueFromLabel, nextAssignee, preferredDay, sortTasks, upcomingFrom } from "#/features/task/types/task.ts";
 import type { Task } from "#/features/task/types/task.ts";
+import type { Roommate } from "#/features/roommate/types/roommate.ts";
 
 const task = (overrides: Partial<Task>): Task => ({
   id: 1,
@@ -10,6 +11,7 @@ const task = (overrides: Partial<Task>): Task => ({
   preferredDayOfWeek: null,
   assigneeId: 1,
   done: false,
+  dueFrom: null,
   ...overrides,
 });
 
@@ -38,5 +40,44 @@ describe("sortTasks", () => {
 
     expect(sortTasks(tasks).map((t) => t.id)).toEqual([3, 2, 4, 6, 5, 1]);
     expect(tasks.map((t) => t.id)).toEqual([1, 2, 3, 4, 5, 6]);
+  });
+});
+
+describe("nextAssignee", () => {
+  const roommate = (id: number): Roommate => ({ id, name: `R${id}`, initial: "R", color: "joya" });
+  // Désordonnés et non contigus : la rotation suit l'ordre des identifiants (comme l'API)
+  const roommates = [roommate(5), roommate(2), roommate(9)];
+
+  it("follows the id order and wraps around, like the API", () => {
+    expect(nextAssignee(task({ assigneeId: 2 }), roommates)?.id).toBe(5);
+    expect(nextAssignee(task({ assigneeId: 5 }), roommates)?.id).toBe(9);
+    expect(nextAssignee(task({ assigneeId: 9 }), roommates)?.id).toBe(2);
+  });
+
+  it("starts from the first roommate when the assignee has left", () => {
+    expect(nextAssignee(task({ assigneeId: 4 }), roommates)?.id).toBe(2);
+  });
+
+  it("returns undefined without roommates", () => {
+    expect(nextAssignee(task({ assigneeId: 1 }), [])).toBeUndefined();
+  });
+});
+
+describe("upcomingFrom", () => {
+  const now = new Date("2026-12-08T10:00:00Z");
+
+  it("returns the date a task handed over early becomes due", () => {
+    expect(upcomingFrom(task({ dueFrom: "2026-12-14T06:00:00Z" }), now)).toEqual(new Date("2026-12-14T06:00:00Z"));
+  });
+
+  it("returns undefined for a task due now", () => {
+    expect(upcomingFrom(task({ dueFrom: null }), now)).toBeUndefined();
+    expect(upcomingFrom(task({ dueFrom: "2026-12-07T06:00:00Z" }), now)).toBeUndefined();
+  });
+});
+
+describe("dueFromLabel", () => {
+  it("shows the short day and date in French", () => {
+    expect(dueFromLabel(new Date(2026, 11, 14, 7))).toBe("à partir du lun. 14 déc.");
   });
 });

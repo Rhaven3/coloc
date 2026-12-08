@@ -382,6 +382,12 @@ export interface components {
              */
             assigneeId: number;
             done: boolean;
+            /**
+             * Format: date-time
+             * @description Instant à partir duquel la tâche est à faire. Renseigné quand une tâche faite est passée au colocataire suivant avant la réinitialisation planifiée (`POST /api/tasks/{taskId}/rotation`) : c'est la prochaine réinitialisation de sa récurrence. `null` ou passé : à faire dès maintenant.
+             * @example 2026-12-14T06:00:00Z
+             */
+            dueFrom: string | null;
         };
         /** @description Arrivée d'un colocataire */
         CreateRoommate: {

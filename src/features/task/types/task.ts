@@ -1,6 +1,7 @@
 ﻿import type { Recurrence, Task } from "#/api/types.ts";
 import { days } from "#/lib/utils.ts";
 import type { Day } from "#/lib/utils.ts";
+import type { Roommate } from "#/features/roommate/types/roommate.ts";
 
 export type { Recurrence, Task };
 
@@ -32,4 +33,33 @@ export function sortTasks(tasks: Task[]): Task[] {
  */
 export function preferredDay(task: Task): Day | undefined {
   return task.preferredDayOfWeek === null ? undefined : days[task.preferredDayOfWeek % 7];
+}
+
+/**
+ * Colocataire à qui la tâche passera, dans l'ordre de rotation de l'API (identifiants croissants, retour au premier
+ * après le dernier). Si l'assigné est parti, la rotation repart du premier. `undefined` sans colocataire.
+ */
+export function nextAssignee(task: Task, roommates: Roommate[]): Roommate | undefined {
+  const sorted = [...roommates].sort((a, b) => a.id - b.id);
+  const index = sorted.findIndex((roommate) => roommate.id === task.assigneeId);
+  return sorted.at(index < 0 ? 0 : (index + 1) % sorted.length);
+}
+
+/**
+ * Date à partir de laquelle une tâche passée au suivant en avance sera à faire, si elle est dans le futur.
+ * `undefined` : la tâche est à faire dès maintenant.
+ */
+export function upcomingFrom(task: Task, now: Date = new Date()): Date | undefined {
+  if (task.dueFrom === null) {
+    return undefined;
+  }
+  const dueFrom = new Date(task.dueFrom);
+  return dueFrom > now ? dueFrom : undefined;
+}
+
+const dueFromFormat = new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: "numeric", month: "short" });
+
+/** « à partir du lun. 14 déc. » */
+export function dueFromLabel(date: Date): string {
+  return `à partir du ${dueFromFormat.format(date)}`;
 }
