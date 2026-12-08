@@ -147,6 +147,19 @@ describe("TaskList", () => {
     expect(card("Vaisselle")).not.toHaveTextContent("à partir du");
   });
 
+  it("makes the upcoming or due date stand out from the recurrence and description", async () => {
+    get.mockResolvedValue({ data: [{ ...aspirateur, dueFrom: NEXT_RESET }, vaisselle] });
+    render(<TaskList roommates={roommates} />);
+
+    const upcoming = await screen.findByText(/^à partir du/);
+    const due = screen.getByText(/^d'ici le/);
+    expect(card("Aspirateur")).toContainElement(upcoming);
+    expect(card("Vaisselle")).toContainElement(due);
+    for (const status of [upcoming, due]) {
+      expect(status).toHaveClass("text-ink", "font-medium");
+    }
+  });
+
   it("shows the preferred day only inside a date, never on its own", async () => {
     get.mockResolvedValue({
       data: [aspirateur, { ...vaisselle, recurrence: "WEEKLY", preferredDayOfWeek: 3, done: true }],
