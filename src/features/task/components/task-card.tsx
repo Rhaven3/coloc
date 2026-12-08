@@ -31,15 +31,15 @@ export function TaskCard({ task, setTasks, roommate, next, skin }: TaskCardProps
             }
           />
         </span>
-        <span className="min-w-0 flex-1">
+        <span className="min-w-0 flex-1 text-center">
           <span
-            className={`block truncate text-[15px] max-md:font-bold lg:text-[13px] font-medium max-md:text-center ${task.done ? "text-sub line-through" : ""}`}
+            className={`block truncate text-[15px] max-md:font-bold lg:text-[13px] font-medium ${task.done ? "text-sub line-through" : ""}`}
           >
             {task.name}
           </span>
-          <span className="block truncate text-[12px] max-md:text-center  text-sub lg:hidden">{task.description}</span>
+          <span className="block truncate text-[12px] text-sub lg:hidden">{task.description}</span>
 
-          <span className="block truncate text-[11px] max-md:text-center text-sub">
+          <span className="block truncate text-[11px] text-sub">
             <span className={"max-md:hidden"}>{task.description} ·</span> {recurrenceLabels[task.recurrence]}
             {/* La date (à venir, à faire, retard) ressort sur la récurrence et la description */}
             {upcoming && (
