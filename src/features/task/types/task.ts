@@ -63,3 +63,43 @@ const dueFromFormat = new Intl.DateTimeFormat("fr-FR", { weekday: "short", day: 
 export function dueFromLabel(date: Date): string {
   return `à partir du ${dueFromFormat.format(date)}`;
 }
+
+const dueDateFormat = new Intl.DateTimeFormat("fr-FR", { day: "numeric", month: "short" });
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+export interface DueStatus {
+  label: string;
+  late: boolean;
+}
+
+/**
+ * Où en est une tâche à faire, d'après `dueOn` (jour où la faire, donné par l'API) : en retard, aujourd'hui, demain
+ * ou plus tard. `undefined` pour une tâche faite ou qui n'est pas encore à faire (voir {@link upcomingFrom}).
+ */
+export function dueStatus(task: Task, now: Date = new Date()): DueStatus | undefined {
+  if (task.done || upcomingFrom(task, now)) {
+    return undefined;
+  }
+  const [year, month, day] = task.dueOn.split("-").map(Number);
+  // Jours calendaires, comptés en UTC pour ne pas être faussés par les changements d'heure
+  const daysLate = Math.round(
+    (Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(year, month - 1, day)) / DAY_MS,
+  );
+  if (daysLate > 14) {
+    return { label: `en retard de ${Math.floor(daysLate / 7)} sem.`, late: true };
+  }
+  if (daysLate > 0) {
+    return { label: `en retard de ${daysLate} j`, late: true };
+  }
+  if (daysLate === 0) {
+    return { label: "aujourd'hui", late: false };
+  }
+  if (daysLate === -1) {
+    return { label: "demain", late: false };
+  }
+  const dueOn = new Date(year, month - 1, day);
+  return task.preferredDayOfWeek === null
+    ? { label: `d'ici le ${dueFromFormat.format(dueOn)}`, late: false }
+    : { label: `le ${dueDateFormat.format(dueOn)}`, late: false };
+}

@@ -332,7 +332,7 @@ export interface components {
             /**
              * @description - `DAILY` : tous les jours à 6h
              *     - `WEEKLY` : le lundi à 7h
-             *     - `BIWEEKLY` : le lundi à 7h, semaines ISO paires
+             *     - `BIWEEKLY` : le lundi à 7h, une semaine sur deux (à partir du lundi 5 janvier 2026)
              *     - `MONTHLY` : le 1er du mois à 1h
              *     - `QUARTERLY` : le 1er janvier, avril, juillet et octobre à 1h
              * @enum {string}
@@ -363,7 +363,7 @@ export interface components {
             /**
              * @description - `DAILY` : tous les jours à 6h
              *     - `WEEKLY` : le lundi à 7h
-             *     - `BIWEEKLY` : le lundi à 7h, semaines ISO paires
+             *     - `BIWEEKLY` : le lundi à 7h, une semaine sur deux (à partir du lundi 5 janvier 2026)
              *     - `MONTHLY` : le 1er du mois à 1h
              *     - `QUARTERLY` : le 1er janvier, avril, juillet et octobre à 1h
              * @enum {string}
@@ -384,10 +384,16 @@ export interface components {
             done: boolean;
             /**
              * Format: date-time
-             * @description Instant à partir duquel la tâche est à faire. Renseigné quand une tâche faite est passée au colocataire suivant avant la réinitialisation planifiée (`POST /api/tasks/{taskId}/rotation`) : c'est la prochaine réinitialisation de sa récurrence. `null` ou passé : à faire dès maintenant.
+             * @description Instant à partir duquel la tâche est à faire, fixé à chaque passage au colocataire suivant : la réinitialisation planifiée, ou la prochaine réinitialisation de sa récurrence si elle est passée en avance (`POST /api/tasks/{taskId}/rotation`). Une tâche non faite le garde d'une période à l'autre. `null` si la tâche n'a jamais été passée au suivant.
              * @example 2026-12-14T06:00:00Z
              */
             dueFrom: string | null;
+            /**
+             * Format: date
+             * @description Jour où faire la tâche, dans le fuseau de la coloc, pour la période à partir de `dueFrom` (la période en cours si `dueFrom` est `null`) : son jour suggéré dans cette période, sinon le dernier jour de la période ; le jour même pour une tâche quotidienne. Une tâche non faite après ce jour est en retard.
+             * @example 2026-12-16
+             */
+            dueOn: string;
         };
         /** @description Arrivée d'un colocataire */
         CreateRoommate: {

@@ -19,6 +19,9 @@ const roommates: Roommate[] = [
   { id: 2, name: "Nova", initial: "N", color: "nova" },
 ];
 
+/** Jour où faire les tâches des exemples : assez loin pour qu'elles ne soient jamais en retard. */
+const FAR_AWAY = "2099-12-14";
+
 const vaisselle: Task = {
   id: 1,
   name: "Vaisselle",
@@ -28,6 +31,7 @@ const vaisselle: Task = {
   assigneeId: 1,
   done: false,
   dueFrom: null,
+  dueOn: FAR_AWAY,
 };
 const aspirateur: Task = {
   id: 2,
@@ -38,6 +42,7 @@ const aspirateur: Task = {
   assigneeId: 2,
   done: false,
   dueFrom: null,
+  dueOn: FAR_AWAY,
 };
 
 const card = (name: string) => screen.getByRole("button", { name: new RegExp(name) });
@@ -140,5 +145,29 @@ describe("TaskList", () => {
     expect(await screen.findByText("Vaisselle")).toBeInTheDocument();
     expect(card("Aspirateur")).toHaveTextContent("à partir du");
     expect(card("Vaisselle")).not.toHaveTextContent("à partir du");
+  });
+
+  it("shows the day a task is due", async () => {
+    get.mockResolvedValue({ data: [aspirateur] });
+    render(<TaskList roommates={roommates} />);
+
+    expect(await screen.findByText("Aspirateur")).toBeInTheDocument();
+    expect(card("Aspirateur")).toHaveTextContent("hebdo · Lun · le 14 déc.");
+  });
+
+  it("highlights how late an undone task is, and says nothing once it is done", async () => {
+    const longAgo = "2000-01-03";
+    get.mockResolvedValue({
+      data: [
+        { ...aspirateur, dueOn: longAgo },
+        { ...vaisselle, dueOn: longAgo, done: true },
+      ],
+    });
+    render(<TaskList roommates={roommates} />);
+
+    const late = await screen.findByText(/en retard de/);
+    expect(card("Aspirateur")).toContainElement(late);
+    expect(late).toHaveClass("text-destructive");
+    expect(card("Vaisselle")).not.toHaveTextContent("en retard");
   });
 });
