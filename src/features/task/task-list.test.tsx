@@ -19,6 +19,9 @@ const roommates: Roommate[] = [
   { id: 2, name: "Nova", initial: "N", color: "nova" },
 ];
 
+/** Jour où faire les tâches des exemples : assez loin pour qu'elles ne soient jamais en retard. */
+const FAR_AWAY = "2099-12-14";
+
 const vaisselle: Task = {
   id: 1,
   name: "Vaisselle",
@@ -28,6 +31,7 @@ const vaisselle: Task = {
   assigneeId: 1,
   done: false,
   dueFrom: null,
+  dueOn: FAR_AWAY,
 };
 const aspirateur: Task = {
   id: 2,
@@ -38,6 +42,7 @@ const aspirateur: Task = {
   assigneeId: 2,
   done: false,
   dueFrom: null,
+  dueOn: FAR_AWAY,
 };
 
 const card = (name: string) => screen.getByRole("button", { name: new RegExp(name) });
@@ -50,7 +55,7 @@ describe("TaskList", () => {
     vi.resetAllMocks();
   });
 
-  it("shows each task with its recurrence, its day if any, and its assignee", async () => {
+  it("shows each task with its recurrence, the day it is due and its assignee", async () => {
     get.mockResolvedValue({ data: [aspirateur, vaisselle] });
     render(<TaskList roommates={roommates} />);
 
@@ -62,7 +67,7 @@ describe("TaskList", () => {
     expect(card("Vaisselle")).toHaveTextContent("quotidien");
     expect(card("Vaisselle")).not.toHaveTextContent(/Lun|Mar|Mer|Jeu|Ven|Sam|Dim/);
     expect(card("Vaisselle")).toHaveTextContent("Joya");
-    expect(card("Aspirateur")).toHaveTextContent("hebdo · Lun");
+    expect(card("Aspirateur")).toHaveTextContent("hebdo · le lun. 14 déc.");
     expect(card("Aspirateur")).toHaveTextContent("Nova");
   });
 
@@ -140,5 +145,48 @@ describe("TaskList", () => {
     expect(await screen.findByText("Vaisselle")).toBeInTheDocument();
     expect(card("Aspirateur")).toHaveTextContent("à partir du");
     expect(card("Vaisselle")).not.toHaveTextContent("à partir du");
+  });
+
+  it("makes the upcoming or due date stand out from the recurrence and description", async () => {
+    get.mockResolvedValue({ data: [{ ...aspirateur, dueFrom: NEXT_RESET }, vaisselle] });
+    render(<TaskList roommates={roommates} />);
+
+    const upcoming = await screen.findByText(/^à partir du/);
+    const due = screen.getByText(/^d'ici le/);
+    expect(card("Aspirateur")).toContainElement(upcoming);
+    expect(card("Vaisselle")).toContainElement(due);
+    for (const status of [upcoming, due]) {
+      expect(status).toHaveClass("text-ink", "font-medium");
+    }
+  });
+
+  it("shows the preferred day only inside a date, never on its own", async () => {
+    get.mockResolvedValue({
+      data: [aspirateur, { ...vaisselle, recurrence: "WEEKLY", preferredDayOfWeek: 3, done: true }],
+    });
+    render(<TaskList roommates={roommates} />);
+
+    expect(await screen.findByText("Aspirateur")).toBeInTheDocument();
+    expect(card("Aspirateur")).toHaveTextContent("hebdo · le lun. 14 déc.");
+    expect(card("Aspirateur")).not.toHaveTextContent("Lun");
+    // Faite : ni date, ni jour suggéré
+    expect(card("Vaisselle")).toHaveTextContent("hebdo");
+    expect(card("Vaisselle")).not.toHaveTextContent(/Mer|mer\.|déc\./);
+  });
+
+  it("highlights how late an undone task is, and says nothing once it is done", async () => {
+    const longAgo = "2000-01-03";
+    get.mockResolvedValue({
+      data: [
+        { ...aspirateur, dueOn: longAgo },
+        { ...vaisselle, dueOn: longAgo, done: true },
+      ],
+    });
+    render(<TaskList roommates={roommates} />);
+
+    const late = await screen.findByText(/en retard de/);
+    expect(card("Aspirateur")).toContainElement(late);
+    expect(late).toHaveClass("text-destructive");
+    expect(card("Vaisselle")).not.toHaveTextContent("en retard");
   });
 });

@@ -1,7 +1,7 @@
 import { taskService } from "#/features/task/task-service.ts";
 import type { TaskCardProps } from "#/features/task/types/task-props.ts";
 import { Avatar } from "#/shared/components/ui/Avatar.tsx";
-import { dueFromLabel, preferredDay, recurrenceLabels, upcomingFrom } from "#/features/task/types/task.ts";
+import { dueFromLabel, dueStatus, recurrenceLabels, upcomingFrom } from "#/features/task/types/task.ts";
 import { TaskRotationButton } from "#/features/task/components/task-rotation-button.tsx";
 
 /**
@@ -9,8 +9,8 @@ import { TaskRotationButton } from "#/features/task/components/task-rotation-but
  * (deux boutons côte à côte : un bouton ne peut pas en contenir un autre).
  */
 export function TaskCard({ task, setTasks, roommate, next, skin }: TaskCardProps) {
-  const day = preferredDay(task);
   const upcoming = upcomingFrom(task);
+  const due = dueStatus(task);
   return (
     <div
       className={`flex items-center rounded-xl border border-line bg-panel transition-colors duration-200 ${skin.hover}`}
@@ -31,18 +31,29 @@ export function TaskCard({ task, setTasks, roommate, next, skin }: TaskCardProps
             }
           />
         </span>
-        <span className="min-w-0 flex-1">
+        <span className="min-w-0 flex-1 text-center">
           <span
-            className={`block truncate text-[15px] max-md:font-bold lg:text-[13px] font-medium max-md:text-center ${task.done ? "text-sub line-through" : ""}`}
+            className={`block truncate text-[15px] max-md:font-bold lg:text-[13px] font-medium ${task.done ? "text-sub line-through" : ""}`}
           >
             {task.name}
           </span>
-          <span className="block truncate text-[12px] max-md:text-center  text-sub lg:hidden">{task.description}</span>
+          <span className="block truncate text-[12px] text-sub lg:hidden">{task.description}</span>
 
-          <span className="block truncate text-[11px] max-md:text-center text-sub">
+          <span className="block truncate text-[11px] text-sub">
             <span className={"max-md:hidden"}>{task.description} ·</span> {recurrenceLabels[task.recurrence]}
-            {day && ` · ${day.short}`}
-            {upcoming && ` · ${dueFromLabel(upcoming)}`}
+            {/* La date (à venir, à faire, retard) ressort sur la récurrence et la description */}
+            {upcoming && (
+              <>
+                {" · "}
+                <span className="font-medium text-ink">{dueFromLabel(upcoming)}</span>
+              </>
+            )}
+            {due && (
+              <>
+                {" · "}
+                <span className={`font-medium ${due.late ? "text-destructive" : "text-ink"}`}>{due.label}</span>
+              </>
+            )}
           </span>
         </span>
         <span className="flex items-center gap-1.5">
