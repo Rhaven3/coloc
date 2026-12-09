@@ -8,6 +8,13 @@ export function withDarkScheme(svg: string, dark: { bg: string; fg: string }): s
   return svg.slice(0, openingTagEnd) + style + svg.slice(openingTagEnd);
 }
 
+/** Arrondit les coins du fond ; ils deviennent transparents (favicon dans un onglet). */
+export function roundCorners(svg: string, radius: number): string {
+  const background = '<rect class="bg" ';
+  if (!svg.includes(background)) throw new Error("SVG without .bg background");
+  return svg.replace(background, `${background}rx="${radius}" ry="${radius}" `);
+}
+
 /** Réduit les lettres et le point autour du centre, le fond restant plein (icône « maskable »). */
 export function scaleGlyphs(svg: string, scale: number): string {
   const group = '<g id="glyphs">';

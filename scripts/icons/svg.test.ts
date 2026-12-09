@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { scaleGlyphs, withDarkScheme } from "./svg.ts";
+import { roundCorners, scaleGlyphs, withDarkScheme } from "./svg.ts";
 
 const sample =
   '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">\n' +
@@ -24,6 +24,20 @@ describe("withDarkScheme", () => {
     const result = withDarkScheme(logo, { bg: "#ffffff", fg: "#161b25" });
     expect(result).toContain(darkStyle);
     expect(result.replace(darkStyle, "")).toBe(logo);
+  });
+});
+
+describe("roundCorners", () => {
+  it("rounds the background corners", () => {
+    expect(roundCorners(sample, 20)).toBe(sample.replace('<rect class="bg" ', '<rect class="bg" rx="20" ry="20" '));
+  });
+
+  it("works on the real logo", () => {
+    expect(roundCorners(logo, 20)).toContain('<rect class="bg" rx="20" ry="20" width="100" height="100"');
+  });
+
+  it("refuses an svg without background", () => {
+    expect(() => roundCorners('<svg viewBox="0 0 100 100"></svg>', 20)).toThrow(/bg/);
   });
 });
 

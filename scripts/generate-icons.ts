@@ -4,7 +4,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import sharp from "sharp";
 import { packIco } from "./icons/ico.ts";
-import { scaleGlyphs, withDarkScheme } from "./icons/svg.ts";
+import { roundCorners, scaleGlyphs, withDarkScheme } from "./icons/svg.ts";
 
 const root = new URL("../", import.meta.url);
 const logo = await readFile(new URL("assets/logo/logo.svg", root), "utf8");
@@ -25,11 +25,14 @@ async function write(name: string, data: string | Uint8Array): Promise<void> {
   console.log(`public/${name}`);
 }
 
-await write("favicon.svg", withDarkScheme(logo, dark));
+// Dans un onglet, rien n'arrondit l'icône : le favicon a ses propres coins arrondis (20 %, environ 3 px en 16 px).
+const favicon = roundCorners(logo, 20);
+await write("favicon.svg", withDarkScheme(favicon, dark));
 await write(
   "favicon.ico",
-  packIco(await Promise.all([16, 32, 48].map(async (size) => ({ size, png: await png(logo, size) })))),
+  packIco(await Promise.all([16, 32, 48].map(async (size) => ({ size, png: await png(favicon, size) })))),
 );
+// Icônes d'appli : coins carrés, l'OS les arrondit lui-même (iOS remplirait de noir des coins transparents).
 await write("apple-touch-icon.png", await png(logo, 180));
 await write("icon-192.png", await png(logo, 192));
 await write("icon-512.png", await png(logo, 512));

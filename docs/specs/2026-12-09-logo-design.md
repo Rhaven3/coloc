@@ -23,6 +23,7 @@ Remplacer le carré « CO » provisoire par un vrai logo, utilisé surtout comme
 - Les sources `logo.svg` (n° 1) et `logo-dark.svg` (n° 2), avec les lettres en tracés : aucune police n'est nécessaire pour les afficher.
 - `public/favicon.svg` : la variante n° 1, qui passe à la n° 2 via `@media (prefers-color-scheme: dark)` dans le SVG. Le n° 2 sert donc dès maintenant dans les onglets sombres.
 - `public/favicon.ico` (16, 32 et 48 px, variante n° 1) pour les navigateurs qui ne gèrent pas le favicon SVG.
+- Les deux favicons ont des coins légèrement arrondis (rayon de 20 % du côté, coins transparents), puisque rien ne les arrondit dans un onglet. Les icônes d'appli gardent des coins carrés : l'OS les arrondit.
 - `public/apple-touch-icon.png` (180 px, carré plein, sans transparence : iOS arrondit lui-même les coins).
 - `public/icon-192.png`, `public/icon-512.png` et `public/icon-maskable-512.png` (logo réduit dans la zone de sécurité centrale de 80 %, fond encre jusqu'aux bords).
 - Un script npm (par ex. `npm run icons`) qui génère ces fichiers à partir des SVG.
