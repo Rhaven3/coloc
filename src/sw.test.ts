@@ -20,15 +20,19 @@ function loadServiceWorker(windows: { url: string }[] = []) {
     focus: vi.fn(async function (this: unknown) {
       return this;
     }),
-    navigate: vi.fn(async () => undefined),
+    navigate: vi.fn(async function (this: unknown) {
+      return this;
+    }),
   }));
   const self = {
     location: { origin },
+    skipWaiting: vi.fn(async () => undefined),
     addEventListener: (type: string, handler: Handler) => handlers.set(type, handler),
     registration: { showNotification: vi.fn(async () => undefined) },
     clients: {
       matchAll: vi.fn(async () => clientWindows),
       openWindow: vi.fn(async () => null),
+      claim: vi.fn(async () => undefined),
     },
   };
   new Function("self", source)(self);
@@ -81,17 +85,47 @@ describe("push", () => {
     expect(sw.self.registration.showNotification).toHaveBeenCalledWith("Coloc", expect.anything());
   });
 
-  it.each(["https://evil.example/", "//evil.example/", "javascript:alert(1)", 42])(
-    "opens the home page instead of %s",
-    async (url) => {
-      await sw.dispatch("push", { data: pushData({ title: "Coloc", url }) });
+  it.each([
+    "https://evil.example/",
+    "//evil.example/",
+    "/\\evil.example/x",
+    "/\t/evil.example",
+    "/\n/evil.example",
+    "javascript:alert(1)",
+    42,
+  ])("opens the home page instead of %s", async (url) => {
+    await sw.dispatch("push", { data: pushData({ title: "Coloc", url }) });
 
-      expect(sw.self.registration.showNotification).toHaveBeenCalledWith(
-        "Coloc",
-        expect.objectContaining({ data: { url: "/" } }),
-      );
-    },
-  );
+    expect(sw.self.registration.showNotification).toHaveBeenCalledWith(
+      "Coloc",
+      expect.objectContaining({ data: { url: "/" } }),
+    );
+  });
+});
+
+describe("updates", () => {
+  it("activates a new version without waiting for every window to close", async () => {
+    const sw = loadServiceWorker();
+    await sw.dispatch("install", {});
+    expect(sw.self.skipWaiting).toHaveBeenCalled();
+  });
+
+  it("takes control of the open windows once active", async () => {
+    const sw = loadServiceWorker();
+    await sw.dispatch("activate", {});
+    expect(sw.self.clients.claim).toHaveBeenCalled();
+  });
+});
+
+describe("push page", () => {
+  it("keeps the query and hash of an app page", async () => {
+    const sw = loadServiceWorker();
+    await sw.dispatch("push", { data: pushData({ title: "Coloc", url: "/tasks?id=3#done" }) });
+    expect(sw.self.registration.showNotification).toHaveBeenCalledWith(
+      "Coloc",
+      expect.objectContaining({ data: { url: "/tasks?id=3#done" } }),
+    );
+  });
 });
 
 describe("notificationclick", () => {
@@ -109,8 +143,11 @@ describe("notificationclick", () => {
     const sw = loadServiceWorker([{ url: `${origin}/` }]);
     await sw.dispatch("notificationclick", click("/tasks"));
 
-    expect(sw.clientWindows[0].focus).toHaveBeenCalled();
     expect(sw.clientWindows[0].navigate).toHaveBeenCalledWith("/tasks");
+    expect(sw.clientWindows[0].focus).toHaveBeenCalled();
+    expect(sw.clientWindows[0].navigate.mock.invocationCallOrder[0]).toBeLessThan(
+      sw.clientWindows[0].focus.mock.invocationCallOrder[0],
+    );
     expect(sw.self.clients.openWindow).not.toHaveBeenCalled();
   });
 
@@ -119,6 +156,8 @@ describe("notificationclick", () => {
     sw.clientWindows[0].navigate.mockRejectedValue(new TypeError("not controlled"));
     await sw.dispatch("notificationclick", click("/tasks"));
 
+    // focus() aurait consommé la seule ouverture de fenêtre permise par le clic (Chromium)
+    expect(sw.clientWindows[0].focus).not.toHaveBeenCalled();
     expect(sw.self.clients.openWindow).toHaveBeenCalledWith("/tasks");
   });
 
