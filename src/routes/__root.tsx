@@ -1,15 +1,18 @@
 import { createRootRoute, HeadContent, Outlet, Scripts, useLocation } from "@tanstack/react-router";
+import { useEffect } from "react";
 import type { ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import NotFoundComponent from "#/shared/components/not-found.tsx";
 import HeaderApp from "#/shared/components/layout/header-app.tsx";
+import { registerServiceWorker } from "#/lib/service-worker.ts";
 
 export const Route = createRootRoute({
   head: () => ({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "theme-color", content: "#dee8ef" },
       {
         name: "description",
         content: "Planning du ménage, rappels de vie commune, produits partagés et budget de colocation.",
@@ -31,6 +34,7 @@ export const Route = createRootRoute({
       { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
       { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
       { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "manifest", href: "/manifest.webmanifest" },
     ],
   }),
 
@@ -41,7 +45,7 @@ export const Route = createRootRoute({
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="fr">
       <head>
         <title>Coloc</title>
         <HeadContent />
@@ -55,6 +59,10 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
+  useEffect(() => {
+    registerServiceWorker();
+  }, []);
+
   // Sur /join, le cookie d'accès n'est pas encore posé : l'en-tête n'aurait que des 401 (GET /roommates) à afficher.
   const showHeader = useLocation({ select: (location) => location.pathname !== "/join" });
 
