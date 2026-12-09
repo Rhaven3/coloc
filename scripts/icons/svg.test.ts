@@ -1,0 +1,46 @@
+// @vitest-environment node
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, it } from "vitest";
+import { scaleGlyphs, withDarkScheme } from "./svg.ts";
+
+const sample =
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">\n' +
+  '  <rect class="bg" width="100" height="100" fill="#161b25"/>\n' +
+  '  <g id="glyphs"><path class="fg" d="M0 0" fill="#ffffff"/></g>\n' +
+  "</svg>\n";
+const logo = readFileSync(resolve("assets/logo/logo.svg"), "utf8");
+const darkStyle = "<style>@media (prefers-color-scheme: dark){.bg{fill:#ffffff}.fg{fill:#161b25}}</style>";
+
+describe("withDarkScheme", () => {
+  it("inserts the dark color scheme right after the opening svg tag", () => {
+    const result = withDarkScheme(sample, { bg: "#ffffff", fg: "#161b25" });
+    const openingTag = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">';
+    expect(result.startsWith(openingTag + darkStyle)).toBe(true);
+    expect(result.replace(darkStyle, "")).toBe(sample);
+  });
+
+  it("works on the real logo", () => {
+    const result = withDarkScheme(logo, { bg: "#ffffff", fg: "#161b25" });
+    expect(result).toContain(darkStyle);
+    expect(result.replace(darkStyle, "")).toBe(logo);
+  });
+});
+
+describe("scaleGlyphs", () => {
+  it("scales the glyph group around the center", () => {
+    expect(scaleGlyphs(sample, 0.85)).toBe(
+      sample.replace('<g id="glyphs">', '<g id="glyphs" transform="translate(50 50) scale(0.85) translate(-50 -50)">'),
+    );
+  });
+
+  it("works on the real logo", () => {
+    expect(scaleGlyphs(logo, 0.85)).toContain(
+      '<g id="glyphs" transform="translate(50 50) scale(0.85) translate(-50 -50)">',
+    );
+  });
+
+  it("refuses an svg without glyph group", () => {
+    expect(() => scaleGlyphs('<svg viewBox="0 0 100 100"></svg>', 0.85)).toThrow(/glyphs/);
+  });
+});

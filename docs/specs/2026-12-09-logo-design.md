@@ -13,12 +13,13 @@ Remplacer le carré « CO » provisoire par un vrai logo, utilisé surtout comme
 
 ## Approches envisagées
 
-1. **SVG source + script de génération, fichiers committés** : *retenue*. Un SVG par variante, avec les lettres converties en tracés. Un script npm produit les PNG et le `.ico`, et le résultat est committé dans `public/`. Ce script n'est relancé que si le logo change.
-2. Génération à chaque build (plugin Vite PWA) : *écartée*. Elle ajoute une dépendance et du temps de build (CI, image Docker) pour des fichiers qui ne changent presque jamais.
+1. **SVG source + script de génération, fichiers committés** : _retenue_. Un SVG par variante, avec les lettres converties en tracés. Un script npm produit les PNG et le `.ico`, et le résultat est committé dans `public/`. Ce script n'est relancé que si le logo change.
+2. Génération à chaque build (plugin Vite PWA) : _écartée_. Elle ajoute une dépendance et du temps de build (CI, image Docker) pour des fichiers qui ne changent presque jamais.
 
 ## Périmètre
 
 **Dans #38 :**
+
 - Les sources `logo.svg` (n° 1) et `logo-dark.svg` (n° 2), avec les lettres en tracés : aucune police n'est nécessaire pour les afficher.
 - `public/favicon.svg` : la variante n° 1, qui passe à la n° 2 via `@media (prefers-color-scheme: dark)` dans le SVG. Le n° 2 sert donc dès maintenant dans les onglets sombres.
 - `public/favicon.ico` (16, 32 et 48 px, variante n° 1) pour les navigateurs qui ne gèrent pas le favicon SVG.
@@ -29,6 +30,7 @@ Remplacer le carré « CO » provisoire par un vrai logo, utilisé surtout comme
 - En-tête : le carré « CO » est remplacé par un composant `Logo` (une `<img>` qui pointe vers le SVG source, prop de variante `default` | `dark`, pour ne garder qu'une seule copie du tracé).
 
 **Hors périmètre :**
+
 - Manifeste, service worker, `theme-color` et `lang="fr"` : c'est #43, qui référencera les icônes produites ici.
 - Le mode sombre du site lui-même. Le composant `Logo` est prêt à basculer sur la variante n° 2 le moment venu.
 - L'image de partage `og:image`.
