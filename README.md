@@ -70,6 +70,16 @@ The CI job « Types de l'API à jour » downloads the `openapi` artifact of the 
 
 The generator runs through `npx` with a pinned version instead of being a dev dependency: `openapi-typescript` 7 declares a TypeScript 5 peer dependency, while the app uses TypeScript 6.
 
+## Logo and icons
+
+The logo sources are `assets/logo/logo.svg` (default: ink background) and `assets/logo/logo-dark.svg` (for dark backgrounds), with the letters drawn as paths so no font is needed. The header shows them through `src/shared/components/logo.tsx`.
+
+The favicon and app icons in `public/` (`favicon.svg`, which switches to the dark variant with the browser, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`) are generated from `logo.svg` and committed. After any change to the logo, regenerate and commit them (Node ≥ 22.18, which runs the TypeScript script directly):
+
+```bash
+npm run icons
+```
+
 ## Docker
 
 The `Dockerfile` builds the production image published by the CI (see [CI](#ci)). The container serves the app on port 5174 and proxies `/api` to `API_BASE_URL`, so browser requests stay same-origin and avoid CORS.
