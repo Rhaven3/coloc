@@ -3,6 +3,7 @@ import { getCurrentWeekNumber } from "#/shared/utils.ts";
 import { useEffect, useState } from "react";
 import type { Roommate } from "#/features/roommate/types/roommate.ts";
 import { days } from "#/lib/utils.ts";
+import Logo from "#/shared/components/logo.tsx";
 
 export default function HeaderApp() {
   const date = new Date();
@@ -16,9 +17,7 @@ export default function HeaderApp() {
   return (
     <header className="rise flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-line bg-panel p-3 backdrop-blur-xl md:p-4">
       <div className="flex items-center gap-3">
-        <div className="grid size-10 place-items-center rounded-xl bg-ink font-display text-[13px] font-bold text-white">
-          CO
-        </div>
+        <Logo />
         <div>
           <div className="flex items-baseline gap-2">
             <h1 className="font-display text-lg font-extrabold tracking-tight">Coloc</h1>
