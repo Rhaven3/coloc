@@ -15,6 +15,13 @@ export function roundCorners(svg: string, radius: number): string {
   return svg.replace(background, `${background}rx="${radius}" ry="${radius}" `);
 }
 
+/** Retire le fond, avec sa ligne : il ne reste que les lettres et le point (badge de notification). */
+export function withoutBackground(svg: string): string {
+  const background = /[ \t]*<rect class="bg" [^>]*\/>\n?/;
+  if (!background.test(svg)) throw new Error("SVG without .bg background");
+  return svg.replace(background, "");
+}
+
 /** Réduit les lettres et le point autour du centre, le fond restant plein (icône « maskable »). */
 export function scaleGlyphs(svg: string, scale: number): string {
   const group = '<g id="glyphs">';
