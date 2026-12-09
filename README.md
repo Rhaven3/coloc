@@ -80,6 +80,10 @@ The favicon and app icons in `public/` (`favicon.svg`, which switches to the dar
 npm run icons
 ```
 
+## Installable app (PWA)
+
+`public/manifest.webmanifest` makes the app installable on the home screen (required on iPhone for push notifications). `public/sw.js` is the service worker: it shows Web Push notifications (`{ title, body, url, tag }` sent by the API) and opens their page on click. It has no offline cache. It is served as is, without bundling, and `server.mjs` serves it with `no-cache` so updates reach devices. `src/lib/service-worker.ts` registers it in the browser only, and never in the demo build (`VITE_DEMO=true`), where MSW owns the service worker.
+
 ## Docker
 
 The `Dockerfile` builds the production image published by the CI (see [CI](#ci)). The container serves the app on port 5174 and proxies `/api` to `API_BASE_URL`, so browser requests stay same-origin and avoid CORS.

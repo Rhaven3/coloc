@@ -4,7 +4,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import sharp from "sharp";
 import { packIco } from "./icons/ico.ts";
-import { roundCorners, scaleGlyphs, withDarkScheme } from "./icons/svg.ts";
+import { roundCorners, scaleGlyphs, withDarkScheme, withoutBackground } from "./icons/svg.ts";
 
 const root = new URL("../", import.meta.url);
 const logo = await readFile(new URL("assets/logo/logo.svg", root), "utf8");
@@ -38,3 +38,5 @@ await write("icon-192.png", await png(logo, 192));
 await write("icon-512.png", await png(logo, 512));
 // Android peut découper l'icône en cercle : les lettres restent dans la zone de sécurité centrale.
 await write("icon-maskable-512.png", await png(scaleGlyphs(logo, 0.85), 512));
+// Badge de notification (barre d'état Android) : seule la transparence compte, donc pas de fond.
+await write("badge-96.png", await png(withoutBackground(logo), 96));
