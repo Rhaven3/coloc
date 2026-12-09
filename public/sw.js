@@ -32,13 +32,18 @@ function readPayload(data) {
   }
 }
 
+/** Le texte reçu, ou `undefined` : le navigateur convertirait sinon `null` (champ vide côté API) en texte « null ». */
+function text(value) {
+  return typeof value === "string" ? value : undefined;
+}
+
 self.addEventListener("push", (event) => {
   const { title, body, url, tag } = readPayload(event.data);
   // Toujours afficher une notification : un push sans notification visible peut faire retirer la permission.
   event.waitUntil(
-    self.registration.showNotification(typeof title === "string" && title ? title : "Coloc", {
-      body,
-      tag,
+    self.registration.showNotification(text(title) || "Coloc", {
+      body: text(body),
+      tag: text(tag),
       icon: "/icon-192.png",
       badge: "/badge-96.png",
       data: { url: samePath(url) },

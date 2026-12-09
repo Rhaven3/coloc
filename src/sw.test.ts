@@ -70,6 +70,18 @@ describe("push", () => {
     });
   });
 
+  // Le navigateur convertirait null en texte « null » : affiché comme texte, ou tag commun à toutes ces notifications.
+  it.each([null, 42, { text: "Poubelles" }])("leaves out a body or a tag that is not text (%o)", async (value) => {
+    await sw.dispatch("push", { data: pushData({ title: "Test", body: value, tag: value }) });
+
+    const [, options] = sw.self.registration.showNotification.mock.calls[0] as unknown as [
+      string,
+      Record<string, unknown>,
+    ];
+    expect(options.body).toBeUndefined();
+    expect(options.tag).toBeUndefined();
+  });
+
   it("still shows a notification without payload", async () => {
     await sw.dispatch("push", { data: null });
 
