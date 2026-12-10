@@ -1,32 +1,43 @@
 import { describe, expect, it, vi } from "vitest";
-import { registerServiceWorker } from "#/lib/service-worker.ts";
+import { registerServiceWorker, serviceWorkerRegistration } from "#/lib/service-worker.ts";
 
-const fakeContainer = (register = vi.fn(async () => ({}))) => ({ register }) as unknown as ServiceWorkerContainer;
+const registration = { scope: "/" } as ServiceWorkerRegistration;
+
+const fakeContainer = (register = vi.fn(async () => registration)) =>
+  ({ register }) as unknown as ServiceWorkerContainer;
 
 describe("registerServiceWorker", () => {
-  it("registers the service worker on the whole site", () => {
+  it("registers the service worker on the whole site", async () => {
     const container = fakeContainer();
-    registerServiceWorker({ demo: false, container });
 
+    await expect(registerServiceWorker({ demo: false, container })).resolves.toBe(registration);
     expect(container.register).toHaveBeenCalledWith("/sw.js", { scope: "/" });
   });
 
-  it("does not register it in the demo, where MSW owns the service worker", () => {
+  it("does not register it in the demo, where MSW owns the service worker", async () => {
     const container = fakeContainer();
-    registerServiceWorker({ demo: true, container });
 
+    await expect(registerServiceWorker({ demo: true, container })).resolves.toBeUndefined();
     expect(container.register).not.toHaveBeenCalled();
   });
 
-  it("does nothing in a browser without service workers", () => {
-    expect(() => registerServiceWorker({ demo: false, container: undefined })).not.toThrow();
+  it("does nothing in a browser without service workers", async () => {
+    await expect(registerServiceWorker({ demo: false, container: undefined })).resolves.toBeUndefined();
   });
 
   it("logs a failed registration instead of breaking the page", async () => {
     const error = new Error("blocked");
     const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    registerServiceWorker({ demo: false, container: fakeContainer(vi.fn(async () => Promise.reject(error))) });
 
-    await vi.waitFor(() => expect(log).toHaveBeenCalledWith(expect.any(String), error));
+    await expect(
+      registerServiceWorker({ demo: false, container: fakeContainer(vi.fn(async () => Promise.reject(error))) }),
+    ).resolves.toBeUndefined();
+    expect(log).toHaveBeenCalledWith(expect.any(String), error);
+  });
+
+  it("exposes the last registration to later callers", async () => {
+    void registerServiceWorker({ demo: false, container: fakeContainer() });
+
+    await expect(serviceWorkerRegistration()).resolves.toBe(registration);
   });
 });

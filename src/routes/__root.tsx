@@ -1,5 +1,5 @@
 import { createRootRoute, HeadContent, Outlet, Scripts, useLocation } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
 
 import appCss from "../styles.css?url";
@@ -7,6 +7,7 @@ import NotFoundComponent from "#/shared/components/not-found.tsx";
 import HeaderApp from "#/shared/components/layout/header-app.tsx";
 import { registerServiceWorker } from "#/lib/service-worker.ts";
 import InstallPromptBanner from "#/features/install/install-prompt-banner.tsx";
+import { syncPushSubscription } from "#/features/notification/sync-push-subscription.ts";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -66,6 +67,15 @@ function RootComponent() {
 
   // Sur /join, le cookie d'accès n'est pas encore posé : l'en-tête n'aurait que des 401 (GET /roommates) à afficher.
   const showHeader = useLocation({ select: (location) => location.pathname !== "/join" });
+
+  // Une fois par ouverture, à la première page hors /join (l'API demande le cookie d'accès) ; pas en démo.
+  const pushSynced = useRef(false);
+  useEffect(() => {
+    if (showHeader && !pushSynced.current && import.meta.env.VITE_DEMO !== "true") {
+      pushSynced.current = true;
+      void syncPushSubscription();
+    }
+  }, [showHeader]);
 
   return (
     <div className="relative min-h-screen w-full overflow-hidden bg-canvas font-body text-ink">

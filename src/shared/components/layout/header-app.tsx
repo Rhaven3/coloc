@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import type { Roommate } from "#/features/roommate/types/roommate.ts";
 import { days } from "#/lib/utils.ts";
 import Logo from "#/shared/components/logo.tsx";
+import NotificationBell from "#/features/notification/notification-bell.tsx";
 
 export default function HeaderApp() {
   const date = new Date();
@@ -15,7 +16,7 @@ export default function HeaderApp() {
   }, []);
 
   return (
-    <header className="rise flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-line bg-panel p-3 backdrop-blur-xl md:p-4">
+    <header className="rise flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-panel p-3 backdrop-blur-xl md:items-end md:p-4">
       <div className="flex items-center gap-3">
         <Logo />
         <div>
@@ -26,10 +27,8 @@ export default function HeaderApp() {
           <p className="text-[11px] text-sub">Tableau de bord · semaine {getCurrentWeekNumber()}</p>
         </div>
       </div>
-      <div></div>
-
-      <div className="hidden items-center gap-2 md:flex">
-        <div className="flex gap-1">
+      <div className="flex items-center gap-2">
+        <div className="hidden gap-1 md:flex">
           {days.map((j, index) => (
             <span
               key={j.short}
@@ -43,6 +42,8 @@ export default function HeaderApp() {
             </span>
           ))}
         </div>
+        {/* En démo, les notifications ne sont pas encore simulées (#35) */}
+        {import.meta.env.VITE_DEMO !== "true" && <NotificationBell roommates={roommates} />}
       </div>
     </header>
   );
