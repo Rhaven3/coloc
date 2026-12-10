@@ -95,6 +95,22 @@ describe("InstallPromptBanner", () => {
     expect(screen.queryByRole("button", { name: "Installer" })).not.toBeInTheDocument();
   });
 
+  it("tells iPhone users that installing the app is what enables notifications", () => {
+    vi.spyOn(navigator, "userAgent", "get").mockReturnValue(iPhone);
+    render(<InstallPromptBanner />);
+
+    expect(screen.getByRole("region", { name: /Installer Coloc/ })).toHaveTextContent(
+      "Sur iPhone et iPad, c'est nécessaire pour recevoir les notifications.",
+    );
+  });
+
+  it("does not tie notifications to installing where a browser tab can receive them", () => {
+    render(<InstallPromptBanner />);
+    fire(installEvent());
+
+    expect(screen.getByRole("region", { name: /Installer Coloc/ })).not.toHaveTextContent(/notifications/);
+  });
+
   it("does not show the prompt again after « Plus tard », even after a reload", async () => {
     vi.spyOn(navigator, "userAgent", "get").mockReturnValue(iPhone);
     const { unmount } = render(<InstallPromptBanner />);

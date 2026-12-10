@@ -90,7 +90,13 @@ export default function InstallPromptBanner({ hidden = false }: { hidden?: boole
           Installer Coloc sur l'écran d'accueil
         </h2>
         {offer.kind === "ios" ? (
-          <IosInstallInstructions className="mt-0.5" />
+          <>
+            {/* Ailleurs, un onglet du navigateur reçoit les notifications : l'installation n'y est pas nécessaire. */}
+            <p className="mt-0.5 text-[13px] text-sub">
+              Sur iPhone et iPad, c'est nécessaire pour recevoir les notifications.
+            </p>
+            <IosInstallInstructions className="mt-0.5" />
+          </>
         ) : (
           <p className="mt-0.5 text-[13px] text-sub">L'appli s'ouvre en un geste, en plein écran.</p>
         )}
