@@ -13,11 +13,13 @@ import {
   subscribeDevice,
 } from "#/features/notification/push-device.ts";
 import type { Roommate } from "#/features/roommate/types/roommate.ts";
+import { waitForPushSync } from "#/features/notification/sync-push-subscription.ts";
 
 vi.mock("#/features/notification/notification-service.ts", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   notificationService: { getVapidPublicKey: vi.fn(), subscribe: vi.fn(), unsubscribe: vi.fn(), sendTest: vi.fn() },
 }));
+vi.mock("#/features/notification/sync-push-subscription.ts", () => ({ waitForPushSync: vi.fn() }));
 vi.mock("#/features/notification/push-device.ts", async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   isPushSupported: vi.fn(),
@@ -76,6 +78,21 @@ describe("NotificationSettings", () => {
     service.subscribe.mockResolvedValue(undefined);
     service.unsubscribe.mockResolvedValue(undefined);
     service.sendTest.mockResolvedValue(undefined);
+    vi.mocked(waitForPushSync).mockResolvedValue(undefined);
+  });
+
+  it("waits for the sync started at opening before reading the device's state", async () => {
+    let finishSync = () => {};
+    vi.mocked(waitForPushSync).mockReturnValue(new Promise<void>((resolve) => (finishSync = resolve)));
+    render(<NotificationSettings roommates={roommates} />);
+
+    expect(screen.getByText("Chargement…")).toBeInTheDocument();
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(service.getVapidPublicKey).not.toHaveBeenCalled();
+    expect(getDeviceSubscription).not.toHaveBeenCalled();
+
+    finishSync();
+    expect(await activateButton()).toBeInTheDocument();
   });
 
   it("explains that the browser cannot receive notifications, without buttons", async () => {

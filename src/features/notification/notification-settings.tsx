@@ -20,6 +20,7 @@ import {
   subscribeDevice,
   toDeviceSubscription,
 } from "#/features/notification/push-device.ts";
+import { waitForPushSync } from "#/features/notification/sync-push-subscription.ts";
 import type { Roommate } from "#/features/roommate/types/roommate.ts";
 import { Avatar } from "#/shared/components/ui/Avatar.tsx";
 import { Button } from "#/shared/components/ui/button.tsx";
@@ -54,6 +55,8 @@ export default function NotificationSettings({ roommates }: { roommates: Roommat
       if (notificationPermission() === "denied") {
         return "denied";
       }
+      // La synchronisation de l'ouverture d'abord : sa requête en retard ne doit pas écraser une action d'ici.
+      await waitForPushSync();
       // Chargée dès l'ouverture : au clic, la permission doit être demandée avant tout appel réseau.
       const key = await notificationService.getVapidPublicKey();
       if (key === null) {

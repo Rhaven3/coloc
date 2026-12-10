@@ -18,7 +18,22 @@ import {
  * l'événement `pushsubscriptionchange`, abandonné dans #43. Ne lève jamais : une erreur est loguée et la
  * synchronisation réessaiera à la prochaine ouverture.
  */
-export async function syncPushSubscription(): Promise<void> {
+export function syncPushSubscription(): Promise<void> {
+  inFlight = runSync();
+  return inFlight;
+}
+
+/**
+ * Se résout quand la synchronisation en cours est finie : la fenêtre des notifications l'attend avant de lire
+ * l'état de l'appareil, pour qu'une requête de synchronisation en retard n'écrase pas son action.
+ */
+export function waitForPushSync(): Promise<void> {
+  return inFlight;
+}
+
+let inFlight: Promise<void> = Promise.resolve();
+
+async function runSync(): Promise<void> {
   const stored = readNotifications();
   if (!stored) {
     return;
@@ -36,7 +51,11 @@ export async function syncPushSubscription(): Promise<void> {
       return;
     }
     await notificationService.subscribe(stored.roommateId, device);
-    saveNotifications({ ...stored, ...device });
+    // Désactivées ou changées entre-temps (fenêtre ouverte pendant la requête) : ne pas les écraser.
+    const current = readNotifications();
+    if (current?.endpoint === stored.endpoint && current.roommateId === stored.roommateId) {
+      saveNotifications({ ...current, ...device });
+    }
   } catch (error) {
     if (isUnknownRoommate(error)) {
       // Colocataire supprimé : l'appareil est désabonné, la fenêtre proposera d'en choisir un autre.
