@@ -6,6 +6,7 @@ import appCss from "../styles.css?url";
 import NotFoundComponent from "#/shared/components/not-found.tsx";
 import HeaderApp from "#/shared/components/layout/header-app.tsx";
 import { registerServiceWorker } from "#/lib/service-worker.ts";
+import InstallPromptBanner from "#/features/install/install-prompt-banner.tsx";
 
 export const Route = createRootRoute({
   head: () => ({
@@ -71,6 +72,8 @@ function RootComponent() {
       <div className="ambient-light pointer-events-none fixed inset-0" />
       <div className="relative mx-auto max-w-360 px-4 py-4 md:px-6 md:py-6">
         {showHeader && <HeaderApp />}
+        {/* Monté aussi sur /join, masqué : il intercepte toujours le bandeau d'installation de Chrome Android */}
+        <InstallPromptBanner hidden={!showHeader} />
 
         <div className={`grid grid-cols-1 gap-4 lg:grid-cols-12 ${showHeader ? "mt-4" : ""}`}>
           <Outlet />
