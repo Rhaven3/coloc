@@ -18,6 +18,8 @@ export type ReceiptPage = Schemas["PageResponseReceipt"];
 export type Reminder = Schemas["Reminder"];
 /** Erreur au format Problem Details (RFC 9457) ; `type` vaut `urn:coloc:problem:<code>`. */
 export type Problem = Schemas["Problem"];
+export type VapidPublicKey = Schemas["VapidPublicKey"];
+export type NotificationSubscription = Schemas["NotificationSubscription"];
 
 // Requêtes
 export type CreateAccess = Schemas["CreateAccess"];
@@ -33,3 +35,5 @@ export type CreateReminder = Schemas["CreateReminder"];
 export type UpdateReminder = Schemas["UpdateReminder"];
 export type CreateRoommate = Schemas["CreateRoommate"];
 export type UpdateRoommate = Schemas["UpdateRoommate"];
+export type CreatePushSubscription = Schemas["CreatePushSubscription"];
+export type TestPushSubscription = Schemas["TestPushSubscription"];
