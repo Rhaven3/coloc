@@ -29,9 +29,31 @@ function withRegistration(existing: PushSubscription | null) {
     getSubscription: vi.fn(async () => existing),
     subscribe: vi.fn(async () => created),
   };
-  vi.mocked(serviceWorkerRegistration).mockResolvedValue({ pushManager } as unknown as ServiceWorkerRegistration);
+  const registration = { pushManager } as unknown as ServiceWorkerRegistration;
+  vi.mocked(serviceWorkerRegistration).mockResolvedValue(registration);
+  Object.defineProperty(navigator, "serviceWorker", {
+    value: { ready: Promise.resolve(registration) },
+    configurable: true,
+  });
   return { pushManager, created };
 }
+
+describe("waiting for an active service worker", () => {
+  it("subscribes only once the service worker is active, not while it is still installing", async () => {
+    const { pushManager, created } = withRegistration(null);
+    // register() se résout avant l'activation : ce pushManager-là refuserait l'abonnement.
+    const installing = {
+      pushManager: {
+        getSubscription: vi.fn(async () => null),
+        subscribe: vi.fn(async () => Promise.reject(new Error("no active Service Worker"))),
+      },
+    } as unknown as ServiceWorkerRegistration;
+    vi.mocked(serviceWorkerRegistration).mockResolvedValue(installing);
+
+    await expect(subscribeDevice(SERVER_KEY)).resolves.toBe(created);
+    expect(pushManager.subscribe).toHaveBeenCalled();
+  });
+});
 
 describe("base64UrlToBytes", () => {
   it("decodes a base64url VAPID key, without padding", () => {

@@ -20,7 +20,7 @@ export function requestNotificationPermission(): Promise<NotificationPermission>
 
 /** Abonnement actuel du navigateur, ou `null` (pas abonné, ou service worker non enregistré). */
 export async function getDeviceSubscription(): Promise<PushSubscription | null> {
-  const registration = await serviceWorkerRegistration();
+  const registration = await activeRegistration();
   return registration ? registration.pushManager.getSubscription() : null;
 }
 
@@ -29,7 +29,7 @@ export async function getDeviceSubscription(): Promise<PushSubscription | null> 
  * fait avec une autre clé, il est remplacé (sinon `subscribe` lève `InvalidStateError`).
  */
 export async function subscribeDevice(publicKey: string): Promise<PushSubscription> {
-  const registration = await serviceWorkerRegistration();
+  const registration = await activeRegistration();
   if (!registration) {
     throw new Error("Service worker not registered");
   }
@@ -56,6 +56,16 @@ export function base64UrlToBytes(value: string): Uint8Array<ArrayBuffer> {
     .replaceAll("_", "/")
     .padEnd(Math.ceil(value.length / 4) * 4, "=");
   return Uint8Array.from(atob(base64), (char) => char.charCodeAt(0));
+}
+
+/**
+ * L'enregistrement une fois le service worker actif : `register()` se résout pendant l'installation, et
+ * `pushManager.subscribe` échoue sans worker actif (premier lancement de l'appli installée sur iPhone).
+ * `ready` ne se résout jamais si l'enregistrement a échoué : on ne l'attend que s'il a réussi.
+ */
+async function activeRegistration(): Promise<ServiceWorkerRegistration | undefined> {
+  const registration = await serviceWorkerRegistration();
+  return registration ? navigator.serviceWorker.ready : undefined;
 }
 
 function sameBytes(key: ArrayBuffer | null, expected: Uint8Array): boolean {
