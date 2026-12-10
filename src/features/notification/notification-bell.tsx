@@ -19,7 +19,14 @@ export default function NotificationBell({ roommates }: { roommates: Roommate[] 
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button variant="ghost" size="icon-sm" aria-label="Notifications" data-enabled={enabled}>
+        {/* Plus grande sur téléphone : cible tactile de 44 px */}
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          aria-label="Notifications"
+          data-enabled={enabled}
+          className="size-11 [&_svg:not([class*='size-'])]:size-6 md:size-8 md:[&_svg:not([class*='size-'])]:size-4"
+        >
           {enabled ? <Bell aria-hidden /> : <BellOff aria-hidden className="text-sub" />}
         </Button>
       </DialogTrigger>

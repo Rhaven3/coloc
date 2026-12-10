@@ -16,7 +16,7 @@ export default function HeaderApp() {
   }, []);
 
   return (
-    <header className="rise flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-line bg-panel p-3 backdrop-blur-xl md:p-4">
+    <header className="rise flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-line bg-panel p-3 backdrop-blur-xl md:items-end md:p-4">
       <div className="flex items-center gap-3">
         <Logo />
         <div>
