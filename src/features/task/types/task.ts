@@ -63,13 +63,19 @@ export interface DueStatus {
 
 /**
  * Où en est une tâche à faire, d'après `dueOn` (jour où la faire, donné par l'API) : en retard, aujourd'hui, demain
- * ou plus tard. `undefined` pour une tâche faite ou qui n'est pas encore à faire (voir {@link upcomingFrom}).
+ * ou plus tard. `undefined` pour une tâche faite ou qui n'est pas encore à faire (voir {@link upcomingFrom}), ou
+ * sans `dueOn` valide (API plus ancienne que le front, par exemple pendant un déploiement) : la carte s'affiche
+ * sans jour prévu.
  */
 export function dueStatus(task: Task, now: Date = new Date()): DueStatus | undefined {
   if (task.done || upcomingFrom(task, now)) {
     return undefined;
   }
-  const [year, month, day] = task.dueOn.split("-").map(Number);
+  const parsed = parseDay(task.dueOn);
+  if (!parsed) {
+    return undefined;
+  }
+  const { year, month, day } = parsed;
   // Jours calendaires, comptés en UTC pour ne pas être faussés par les changements d'heure
   const daysLate = Math.round(
     (Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(year, month - 1, day)) / DAY_MS,
@@ -90,4 +96,15 @@ export function dueStatus(task: Task, now: Date = new Date()): DueStatus | undef
   return task.preferredDayOfWeek === null
     ? { label: `d'ici le ${dateFormat.format(dueOn)}`, late: false }
     : { label: `le ${dateFormat.format(dueOn)}`, late: false };
+}
+
+/** Jour `AAAA-MM-JJ` (mois de 1 à 12) ; `undefined` si la valeur manque ou n'est pas une date valide. */
+function parseDay(value: unknown): { year: number; month: number; day: number } | undefined {
+  if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return undefined;
+  }
+  const [year, month, day] = value.split("-").map(Number);
+  const date = new Date(year, month - 1, day);
+  const valid = date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+  return valid ? { year, month, day } : undefined;
 }

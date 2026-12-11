@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import NotFoundComponent from "#/shared/components/not-found.tsx";
+import CustomErrorComponent from "#/shared/components/error.tsx";
 import HeaderApp from "#/shared/components/layout/header-app.tsx";
 import { registerServiceWorker } from "#/lib/service-worker.ts";
 import InstallPromptBanner from "#/features/install/install-prompt-banner.tsx";
@@ -43,6 +44,7 @@ export const Route = createRootRoute({
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
+  errorComponent: CustomErrorComponent,
 });
 
 function RootShell({ children }: { children: ReactNode }) {

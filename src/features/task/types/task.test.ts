@@ -102,6 +102,14 @@ describe("dueStatus", () => {
     });
   });
 
+  it("returns undefined when the API sends no valid dueOn", () => {
+    // ancienne API, antérieure à dueOn : le champ manque
+    expect(dueStatus({ ...task({}), dueOn: undefined } as unknown as Task, now)).toBeUndefined();
+    expect(dueStatus(task({ dueOn: "" }), now)).toBeUndefined();
+    expect(dueStatus(task({ dueOn: "demain" }), now)).toBeUndefined();
+    expect(dueStatus(task({ dueOn: "2026-13-45" }), now)).toBeUndefined();
+  });
+
   it("returns undefined for a done task or a task handed over early", () => {
     expect(dueStatus(task({ dueOn: "2026-12-05", done: true }), now)).toBeUndefined();
     expect(dueStatus(task({ dueOn: "2026-12-19", dueFrom: "2026-12-14T06:00:00Z" }), now)).toBeUndefined();
