@@ -39,11 +39,15 @@ function text(value) {
 
 self.addEventListener("push", (event) => {
   const { title, body, url, tag } = readPayload(event.data);
+  const notificationTag = text(tag);
   // Toujours afficher une notification : un push sans notification visible peut faire retirer la permission.
   event.waitUntil(
     self.registration.showNotification(text(title) || "Coloc", {
       body: text(body),
-      tag: text(tag),
+      tag: notificationTag,
+      // Sans renotify, remplacer une notification de même tag encore affichée se fait sans pop-up ni son.
+      // Pas de renotify sans tag : showNotification lèverait une TypeError.
+      renotify: notificationTag !== undefined,
       icon: "/icon-192.png",
       badge: "/badge-96.png",
       data: { url: samePath(url) },

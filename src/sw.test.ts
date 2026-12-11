@@ -64,6 +64,7 @@ describe("push", () => {
     expect(sw.self.registration.showNotification).toHaveBeenCalledWith("Tâches assignées", {
       body: "Poubelles",
       tag: "tasks-assigned",
+      renotify: true,
       icon: "/icon-192.png",
       badge: "/badge-96.png",
       data: { url: "/tasks" },
@@ -80,6 +81,27 @@ describe("push", () => {
     ];
     expect(options.body).toBeUndefined();
     expect(options.tag).toBeUndefined();
+  });
+
+  // Sans renotify, une notification qui remplace celle de même tag encore affichée arrive sans pop-up ni son.
+  it("alerts again when it replaces a notification with the same tag", async () => {
+    await sw.dispatch("push", { data: pushData({ title: "Test", tag: "test" }) });
+
+    expect(sw.self.registration.showNotification).toHaveBeenCalledWith(
+      "Test",
+      expect.objectContaining({ tag: "test", renotify: true }),
+    );
+  });
+
+  // renotify sans tag fait échouer showNotification (TypeError) : la notification ne s'afficherait pas.
+  it.each([undefined, null, 42])("does not ask to alert again without a tag (%o)", async (tag) => {
+    await sw.dispatch("push", { data: pushData({ title: "Test", tag }) });
+
+    const [, options] = sw.self.registration.showNotification.mock.calls[0] as unknown as [
+      string,
+      Record<string, unknown>,
+    ];
+    expect(options.renotify).toBe(false);
   });
 
   it("still shows a notification without payload", async () => {
