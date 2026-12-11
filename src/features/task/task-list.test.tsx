@@ -71,6 +71,18 @@ describe("TaskList", () => {
     expect(card("Aspirateur")).toHaveTextContent("Nova");
   });
 
+  it("shows a task the API sends without dueOn, without crashing the list", async () => {
+    // ancienne API, antérieure à dueOn
+    const withoutDueOn = { ...aspirateur, dueOn: undefined } as unknown as Task;
+    get.mockResolvedValue({ data: [withoutDueOn, vaisselle] });
+    render(<TaskList roommates={roommates} />);
+
+    expect(await screen.findByText("Aspirateur")).toBeInTheDocument();
+    expect(card("Vaisselle")).toBeInTheDocument();
+    expect(card("Aspirateur")).toHaveTextContent("hebdo");
+    expect(card("Aspirateur")).not.toHaveTextContent("en retard");
+  });
+
   it("checks a task with PATCH /tasks/{id} and replaces only that task", async () => {
     get.mockResolvedValue({ data: [vaisselle, aspirateur] });
     patch.mockResolvedValue({ data: { ...aspirateur, done: true } });
