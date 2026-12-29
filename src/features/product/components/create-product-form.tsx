@@ -5,19 +5,25 @@ import { Input } from "#/shared/components/ui/input.tsx";
 import { Label } from "#/shared/components/ui/label.tsx";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "#/shared/components/ui/select.tsx";
 import type { CreateProductFormProps } from "#/features/product/types/product-props.ts";
+import type { ProductFormValues } from "#/features/product/types/product.ts";
 import { useRef } from "react";
+
+/** Valeur de l'option « Non assigné » dans la liste : `buyerId` vaut alors `null`. */
+const UNASSIGNED = "unassigned";
 
 export function CreateProductForm({ categories = [], roommates = [], onSubmit, onCancel }: CreateProductFormProps) {
   const quantityRef = useRef<HTMLInputElement>(null);
   const priceRef = useRef<HTMLInputElement>(null);
 
+  const defaultValues: ProductFormValues = {
+    categoryId: categories[0]?.id ?? 0,
+    buyerId: roommates[0]?.id ?? 0,
+    quantity: 1,
+    price: 0.0,
+  };
+
   const form = useForm({
-    defaultValues: {
-      categoryId: categories[0]?.id ?? 0,
-      buyerId: roommates[0]?.id ?? 0,
-      quantity: 1,
-      price: 0.0,
-    },
+    defaultValues,
     onSubmit: async ({ value }) => {
       await onSubmit(value);
     },
@@ -76,15 +82,15 @@ export function CreateProductForm({ categories = [], roommates = [], onSubmit, o
       <form.Field
         name="buyerId"
         validators={{
-          onChange: ({ value }) => (!value || Number(value) <= 0 ? "Veuillez sélectionner un acheteur" : undefined),
+          onChange: ({ value }) => (value !== null && value <= 0 ? "Veuillez sélectionner un acheteur" : undefined),
         }}
       >
         {(field) => (
           <div className="flex flex-col gap-1.5">
             <Label htmlFor={field.name}>Acheteur</Label>
             <Select
-              value={field.state.value ? String(field.state.value) : ""}
-              onValueChange={(val) => field.handleChange(Number(val))}
+              value={field.state.value === null ? UNASSIGNED : field.state.value ? String(field.state.value) : ""}
+              onValueChange={(val) => field.handleChange(val === UNASSIGNED ? null : Number(val))}
             >
               <SelectTrigger id={field.name} className="w-full">
                 <SelectValue placeholder="Sélectionner un colocataire" />
@@ -95,8 +101,12 @@ export function CreateProductForm({ categories = [], roommates = [], onSubmit, o
                     {roommate.name}
                   </SelectItem>
                 ))}
+                <SelectItem value={UNASSIGNED}>Non assigné</SelectItem>
               </SelectContent>
             </Select>
+            {field.state.value === null ? (
+              <p className="text-xs text-muted-foreground">Ne compte pas dans le budget</p>
+            ) : null}
             {field.state.meta.errors.length > 0 ? (
               <p className="text-xs text-destructive">{field.state.meta.errors.join(", ")}</p>
             ) : null}
