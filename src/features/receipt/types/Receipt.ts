@@ -22,8 +22,8 @@ export function monthPeriod(date: Date): ReceiptPeriod {
 }
 
 /**
- * Dépenses de chaque colocataire, total et part de chacun, en centimes. Les tickets dont l'acheteur a quitté la coloc
- * (`roommateId` à `null`) ou n'est plus dans la liste sont ignorés.
+ * Dépenses de chaque colocataire, total et part de chacun, en centimes. Les tickets sans acheteur (`roommateId` à
+ * `null` : non assigné, ou parti de la coloc) ou dont l'acheteur n'est plus dans la liste sont ignorés.
  */
 export function budgetOf(receipts: Receipt[], roommates: Roommate[]): BudgetData {
   const depenses: Record<number, number> = {};

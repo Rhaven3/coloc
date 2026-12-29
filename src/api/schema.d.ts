@@ -570,9 +570,10 @@ export interface components {
             quantity: number;
             /**
              * Format: int32
+             * @description Acheteur ; absent ou `null` si l'achat n'est assigné à personne
              * @example 2
              */
-            buyerId: number;
+            buyerId?: number | null;
             /**
              * Format: int32
              * @description Prix total payé, en centimes
@@ -596,7 +597,7 @@ export interface components {
             quantity: number;
             /**
              * Format: int32
-             * @description Acheteur ; `null` s'il a quitté la coloc depuis
+             * @description Acheteur ; `null` si l'achat n'est assigné à personne, ou si l'acheteur a quitté la coloc
              * @example 2
              */
             buyerId: number | null;
@@ -741,7 +742,7 @@ export interface components {
             productId: string;
             /**
              * Format: int32
-             * @description Acheteur ; `null` s'il a quitté la coloc depuis
+             * @description Acheteur ; `null` si l'achat n'est assigné à personne, ou si l'acheteur a quitté la coloc
              * @example 2
              */
             roommateId: number | null;
